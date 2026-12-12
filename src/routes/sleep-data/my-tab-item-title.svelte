@@ -6,7 +6,7 @@
   import SleepScoreIcon from "./icons/sleep-score.svelte";
   import UsageHoursIcon from "./icons/usage-hours.svelte";
 
-  import type { IconNames } from "$lib/types";
+  import type { IconNames } from "#lib/types.js";
 
   interface Props {
     name: IconNames;

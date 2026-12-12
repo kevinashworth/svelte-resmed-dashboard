@@ -6,10 +6,10 @@
   import { Tabs, TabItem } from "flowbite-svelte";
   import { onMount, onDestroy } from "svelte";
   import { SvelteDate } from "svelte/reactivity";
-  import { browser } from "$app/environment";
+  import { browser } from "$app/env";
 
   import type { PageProps } from "./$types";
-  import type { ChartData, TabNames } from "$lib/types";
+  import type { ChartData, TabNames } from "#lib/types.js";
 
   import MyChart from "./my-chart.svelte";
   import MyTabItemTitle from "./my-tab-item-title.svelte";
@@ -234,7 +234,7 @@
     <div>No sleep data available.</div>
   {:else}
     <div class="flex flex-col">
-      <Tabs tabStyle="underline" class="flex-nowrap" contentClass="rounded-b-lg bg-gray-50 p-4 pt-6">
+      <Tabs tabStyle="underline" class="flex-nowrap" classes={{ content: "rounded-b-lg bg-gray-50 p-4 pt-6" }}>
         <TabItem
           open={currentTab === "hours"}
           class="me-8 w-32"

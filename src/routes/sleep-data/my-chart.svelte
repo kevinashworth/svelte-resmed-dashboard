@@ -4,7 +4,7 @@
   import { scaleBand } from "d3-scale";
 
   import MyTooltip from "./my-tooltip.svelte";
-  import type { ChartData } from "$lib/types";
+  import type { ChartData } from "#lib/types.js";
 
   interface Props {
     axisFormatFn?: (d: number) => string;
