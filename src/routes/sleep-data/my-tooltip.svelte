@@ -20,19 +20,20 @@
   y="data"
   yOffset={4}
   anchor="bottom"
-  motion={false}
+  motion="none"
   contained={false}
   class="rounded-xl border border-gray-400 bg-white p-2 whitespace-nowrap drop-shadow-lg"
-  let:data
 >
-  <Tooltip.Item
-    classes={{
-      root: "flex flex-col justify-center items-center gap-1",
-      label: "text-2xs text-black mx-auto tracking-tighter font-extralight",
-      value: "font-bold text-sm text-black",
-    }}
-    value={valueFormatFn(data.value)}
-    valueAlign="center"
-    label={labelFormatFn(data.date)}
-  />
+  {#snippet children({ data })}
+    <Tooltip.Item
+      classes={{
+        root: "flex flex-col justify-center items-center gap-1",
+        label: "text-2xs text-black mx-auto tracking-tighter font-extralight",
+        value: "font-bold text-sm text-black",
+      }}
+      value={valueFormatFn(data.value)}
+      valueAlign="center"
+      label={labelFormatFn(data.date)}
+    />
+  {/snippet}
 </Tooltip.Root>

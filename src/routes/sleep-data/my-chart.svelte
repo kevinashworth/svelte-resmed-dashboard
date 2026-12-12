@@ -42,39 +42,39 @@
   y="value"
   yDomain={[0, null]}
   padding={{ left: 32, bottom: 24 }}
-  tooltip={{ mode: "band" }}
-  let:width
-  let:yScale
+  tooltipContext={{ mode: "band" }}
 >
-  <Svg>
-    <Axis
-      placement="left"
-      format={axisFormatFn}
-      grid
-      rule
-      label={leftAxisLabel}
-      classes={{
-        label: "m-8 font-semibold text-base",
-      }}
-    />
-    <Axis
-      placement="bottom"
-      format={(d) => {
-        const date = new Date(d);
-        return date.getDay() === 0 ? format(d, PeriodType.Day, { variant: "short" }) : "";
-      }}
-      rule
-    />
-    <Bars radius={4} rounded="top" class={classes.bars} />
-    <Spline data={splineData} class={classes.spline} />
-    <Text
-      x={width}
-      y={lastMovingAverageDataPoint ? yScale(lastMovingAverageDataPoint) : 0}
-      dy={lastMovingAverageDataPoint ? -12 : 0}
-      value="Moving Average"
-      textAnchor="end"
-      class={classes.text}
-    />
-  </Svg>
-  <MyTooltip {valueFormatFn} />
+  {#snippet children({ context })}
+    <Svg>
+      <Axis
+        placement="left"
+        format={axisFormatFn}
+        grid
+        rule
+        label={leftAxisLabel}
+        classes={{
+          label: "m-8 font-semibold text-base",
+        }}
+      />
+      <Axis
+        placement="bottom"
+        format={(d) => {
+          const date = new Date(d);
+          return date.getDay() === 0 ? format(d, PeriodType.Day, { variant: "short" }) : "";
+        }}
+        rule
+      />
+      <Bars radius={4} rounded="top" class={classes.bars} />
+      <Spline data={splineData} class={classes.spline} />
+      <Text
+        x={context.width}
+        y={lastMovingAverageDataPoint ? context.yScale(lastMovingAverageDataPoint) : 0}
+        dy={lastMovingAverageDataPoint ? -12 : 0}
+        value="Moving Average"
+        textAnchor="end"
+        class={classes.text}
+      />
+    </Svg>
+    <MyTooltip {valueFormatFn} />
+  {/snippet}
 </Chart>
