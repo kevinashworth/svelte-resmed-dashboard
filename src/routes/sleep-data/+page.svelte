@@ -1,7 +1,4 @@
 <script lang="ts">
-  import { Axis, Bars, Chart, Rule, Spline, Svg, Text } from "layerchart";
-  import { format, PeriodType } from "@layerstack/utils";
-  import { scaleBand } from "d3-scale";
   import { blur, max } from "d3-array";
   import { Tabs, TabItem } from "flowbite-svelte";
   import { onMount, onDestroy } from "svelte";
@@ -10,11 +7,9 @@
 
   import type { PageProps } from "./$types";
   import type { ChartData, TabNames } from "#lib/types.js";
-  import { withMovingAverage } from "#lib/chart-rows.js";
 
   import MyChart from "./my-chart.svelte";
   import MyTabItemTitle from "./my-tab-item-title.svelte";
-  import MyTooltip from "./my-tooltip.svelte";
 
   let { data }: PageProps = $props();
 
@@ -170,6 +165,9 @@
     if (!data || data.length === 0) return 0;
     return data[data.length - 1].value;
   }
+  const leakMax = $derived(max(filteredData.leakPercentileData, (d) => d.value) ?? 10);
+  const leakTicks = $derived([...Array(Math.ceil(leakMax / 10)).keys()].map((x) => x * 10));
+
   const lastMovingAverageDataPoint = $derived({
     events: last(weeklyMovingAverageData.eventsData),
     leak: last(weeklyMovingAverageData.leakPercentileData),
@@ -280,59 +278,20 @@
           <!-- 2. MASK SEAL Chart // leakPercentile is MASK SEAL // -->
           <div class="m-4">
             <div class="h-[60vh]">
-              <Chart
-                data={withMovingAverage(filteredData.leakPercentileData, weeklyMovingAverageData.leakPercentileData)}
-                x="date"
-                xScale={scaleBand().padding(0.4)}
-                y="value"
-                yDomain={[0, null]}
-                padding={{ left: 32, bottom: 24 }}
-                tooltipContext={{ mode: "band" }}
-              >
-                {#snippet children({ context })}
-                  {@const maxx = max(filteredData.leakPercentileData, (d) => d.value) ?? 10}
-                  <Svg>
-                    <Axis
-                      placement="left"
-                      grid
-                      rule
-                      label="Leak (L/min)"
-                      classes={{
-                        label: "m-8 font-semibold text-base",
-                      }}
-                      ticks={[...Array(Math.ceil(maxx / 10)).keys()].map((x) => x * 10)}
-                    />
-                    <Axis
-                      placement="bottom"
-                      format={(d) => {
-                        const date = new Date(d);
-                        return date.getDay() === 0 ? format(d, PeriodType.Day, { variant: "short" }) : "";
-                      }}
-                      rule
-                    />
-                    <Bars radius={4} rounded="top" class="fill-seal/70" />
-                    <Spline y="ma" class="stroke-seal invert-60" />
-                    <Text
-                      x={context.width}
-                      y={context.yScale(lastMovingAverageDataPoint.leak)}
-                      dy={-12}
-                      value="Moving Average"
-                      textAnchor="end"
-                      class="stroke-seal/70 fill-seal text-xs invert-60"
-                    />
-                    <Rule y={24} class="stroke-gray-400 stroke-1" />
-                    <Text
-                      x={context.width}
-                      y={context.yScale(24)}
-                      dy={-4}
-                      value="Threshold 24 L/min"
-                      textAnchor="end"
-                      class="fill-gray-400 text-xs"
-                    />
-                  </Svg>
-                  <MyTooltip valueFormatFn={(value) => `${value} L/min`} />
-                {/snippet}
-              </Chart>
+              <MyChart
+                classes={{
+                  bars: "fill-seal/70",
+                  spline: "stroke-seal invert-60",
+                  text: "stroke-seal/70 fill-seal text-xs invert-60",
+                }}
+                data={filteredData.leakPercentileData}
+                lastMovingAverageDataPoint={lastMovingAverageDataPoint.leak}
+                leftAxisLabel="Leak (L/min)"
+                splineData={weeklyMovingAverageData.leakPercentileData}
+                threshold={{ value: 24, label: "Threshold 24 L/min" }}
+                valueFormatFn={(value) => `${value} L/min`}
+                yTicks={leakTicks}
+              />
             </div>
           </div>
         </TabItem>
