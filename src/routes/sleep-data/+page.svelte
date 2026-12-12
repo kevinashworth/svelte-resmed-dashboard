@@ -234,7 +234,7 @@
     <div>No sleep data available.</div>
   {:else}
     <div class="flex flex-col">
-      <Tabs tabStyle="underline" class="flex-nowrap" contentClass="rounded-b-lg bg-gray-50 p-4 pt-6">
+      <Tabs tabStyle="underline" class="flex-nowrap" classes={{ content: "rounded-b-lg bg-gray-50 p-4 pt-6" }}>
         <TabItem
           open={currentTab === "hours"}
           class="me-8 w-32"
