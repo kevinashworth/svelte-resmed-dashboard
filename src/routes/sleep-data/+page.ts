@@ -1,6 +1,6 @@
 import type { PageLoad } from "./$types";
 import { error } from "@sveltejs/kit";
-import type { ChartData } from "$lib/types";
+import type { ChartData } from "#lib/types.js";
 
 export const load: PageLoad = async ({ fetch }) => {
   let loading = true;

@@ -6,10 +6,10 @@
   import { Tabs, TabItem } from "flowbite-svelte";
   import { onMount, onDestroy } from "svelte";
   import { SvelteDate } from "svelte/reactivity";
-  import { browser } from "$app/environment";
+  import { browser } from "$app/env";
 
   import type { PageProps } from "./$types";
-  import type { ChartData, TabNames } from "$lib/types";
+  import type { ChartData, TabNames } from "#lib/types.js";
 
   import MyChart from "./my-chart.svelte";
   import MyTabItemTitle from "./my-tab-item-title.svelte";
