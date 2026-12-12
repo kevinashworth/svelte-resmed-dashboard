@@ -1,0 +1,114 @@
+<!--
+  Version C: the simplified <BarChart>.
+  BarChart draws the bars (radius 4, rounded top), grid, axes, baseline rule,
+  band tooltip context and hover highlight. Only the moving-average spline is
+  added (`aboveMarks`); the labels are data-positioned `annotations`, so no
+  pixel math with width / yScale is needed.
+-->
+<script lang="ts">
+  import { BarChart, Spline, type ChartAnnotations } from "layerchart";
+  import { format, PeriodType } from "@layerstack/utils";
+
+  import MyTooltip from "../sleep-data/my-tooltip.svelte";
+  import type { ChartData } from "#lib/types.js";
+  import { withMovingAverage } from "#lib/chart-rows.js";
+
+  interface Props {
+    axisFormatFn?: (d: number) => string;
+    classes: {
+      bars: string;
+      spline: string;
+      text: string;
+    };
+    data: ChartData[];
+    lastMovingAverageDataPoint?: number;
+    leftAxisLabel: string;
+    splineData: ChartData[];
+    threshold?: { value: number; label: string };
+    valueFormatFn: (value: number) => string;
+    yTicks?: number[];
+  }
+
+  let {
+    axisFormatFn,
+    classes = {
+      bars: "fill-score/80",
+      spline: "stroke-score invert",
+      text: "fill-score stroke-score/60 text-xs invert",
+    },
+    data,
+    lastMovingAverageDataPoint = 0,
+    leftAxisLabel,
+    splineData,
+    threshold,
+    valueFormatFn,
+    yTicks,
+  }: Props = $props();
+
+  // One set of rows (bar value + moving average) so the tooltip always resolves to a bar.
+  const rows = $derived(withMovingAverage(data, splineData));
+
+  function sundayLabel(d: Date) {
+    return new Date(d).getDay() === 0 ? format(d, PeriodType.Day, { variant: "short" }) : "";
+  }
+
+  const annotations: ChartAnnotations = $derived.by(() => {
+    const result: ChartAnnotations = [];
+    const lastPoint = splineData.at(-1);
+    if (lastPoint && lastMovingAverageDataPoint) {
+      result.push({
+        type: "point",
+        x: lastPoint.date,
+        y: lastMovingAverageDataPoint,
+        r: 3,
+        label: "Moving Average",
+        labelPlacement: "top-left",
+        props: {
+          label: { class: classes.text },
+          circle: { class: classes.text },
+        },
+      });
+    }
+    if (threshold) {
+      result.push({
+        type: "line",
+        y: threshold.value,
+        label: threshold.label,
+        labelPlacement: "top-right",
+        props: {
+          line: { class: "stroke-gray-400 stroke-1" },
+          label: { class: "fill-gray-400 text-xs" },
+        },
+      });
+    }
+    return result;
+  });
+</script>
+
+<BarChart
+  data={rows}
+  x="date"
+  y="value"
+  yDomain={[0, null]}
+  padding={{ left: 32, bottom: 24 }}
+  {annotations}
+  props={{
+    // BarChart draws bars with strokeWidth={1}; props.bars is applied after it, so this removes the outline.
+    bars: { class: classes.bars, strokeWidth: 0 },
+    yAxis: {
+      format: axisFormatFn,
+      label: leftAxisLabel,
+      classes: { label: "m-8 font-semibold text-base" },
+      ticks: yTicks,
+    },
+    xAxis: { format: sundayLabel },
+  }}
+>
+  {#snippet aboveMarks()}
+    <Spline y="ma" class={classes.spline} />
+  {/snippet}
+
+  {#snippet tooltip()}
+    <MyTooltip {valueFormatFn} />
+  {/snippet}
+</BarChart>
