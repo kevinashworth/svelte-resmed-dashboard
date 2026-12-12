@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { blur, max } from "d3-array";
+  import { blur } from "d3-array";
   import { Tabs, TabItem } from "flowbite-svelte";
   import { onMount, onDestroy } from "svelte";
   import { SvelteDate } from "svelte/reactivity";
@@ -7,6 +7,7 @@
 
   import type { PageProps } from "./$types";
   import type { ChartData, TabNames } from "#lib/types.js";
+  import { ticksEvery } from "#lib/ticks.js";
 
   import MyChart from "./my-chart.svelte";
   import MyTabItemTitle from "./my-tab-item-title.svelte";
@@ -165,8 +166,6 @@
     if (!data || data.length === 0) return 0;
     return data[data.length - 1].value;
   }
-  const leakMax = $derived(max(filteredData.leakPercentileData, (d) => d.value) ?? 10);
-  const leakTicks = $derived([...Array(Math.ceil(leakMax / 10)).keys()].map((x) => x * 10));
 
   const lastMovingAverageDataPoint = $derived({
     events: last(weeklyMovingAverageData.eventsData),
@@ -260,6 +259,7 @@
                 lastMovingAverageDataPoint={lastMovingAverageDataPoint.usage}
                 splineData={weeklyMovingAverageData.totalUsageData}
                 valueFormatFn={(value) => `${Math.floor(value / 60)}hrs ${value % 60}mins`}
+                yTicks={ticksEvery(120)}
               />
             </div>
           </div>
@@ -286,11 +286,12 @@
                 }}
                 data={filteredData.leakPercentileData}
                 lastMovingAverageDataPoint={lastMovingAverageDataPoint.leak}
+                axisFormatFn={(d) => d.toFixed(0)}
                 leftAxisLabel="Leak (L/min)"
                 splineData={weeklyMovingAverageData.leakPercentileData}
                 threshold={{ value: 24, label: "Threshold 24 L/min" }}
                 valueFormatFn={(value) => `${value} L/min`}
-                yTicks={leakTicks}
+                yTicks={ticksEvery(10)}
               />
             </div>
           </div>
@@ -319,7 +320,9 @@
                 }}
                 data={filteredData.eventsData}
                 lastMovingAverageDataPoint={lastMovingAverageDataPoint.events}
+                axisFormatFn={(d) => d.toFixed(1)}
                 leftAxisLabel="Events/hour"
+                yTicks={ticksEvery(1)}
                 splineData={weeklyMovingAverageData.eventsData}
                 valueFormatFn={(value) => `${value} events/hour`}
               />
@@ -350,7 +353,9 @@
                 }}
                 data={filteredData.maskPairCountData}
                 lastMovingAverageDataPoint={lastMovingAverageDataPoint.mask}
+                axisFormatFn={(d) => d.toFixed(0)}
                 leftAxisLabel="On/Off"
+                yTicks={ticksEvery(2)}
                 splineData={weeklyMovingAverageData.maskPairCountData}
                 valueFormatFn={(value) => `${value} times`}
               />
@@ -381,7 +386,10 @@
                 }}
                 data={filteredData.sleepScoreData}
                 lastMovingAverageDataPoint={lastMovingAverageDataPoint.score}
+                axisFormatFn={(d) => d.toFixed(0)}
                 leftAxisLabel="Sleep Score"
+                yDomain={[0, 100]}
+                yTicks={[0, 20, 40, 60, 80, 100]}
                 splineData={weeklyMovingAverageData.sleepScoreData}
                 valueFormatFn={(value) => `${value}/100`}
               />

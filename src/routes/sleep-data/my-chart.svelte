@@ -6,7 +6,7 @@
   pixel math with width / yScale is needed.
 -->
 <script lang="ts">
-  import { BarChart, Spline, type ChartAnnotations } from "layerchart";
+  import { BarChart, Spline, type ChartAnnotations, type TicksConfig } from "layerchart";
   import { format, PeriodType } from "@layerstack/utils";
 
   import MyTooltip from "./my-tooltip.svelte";
@@ -26,7 +26,10 @@
     splineData: ChartData[];
     threshold?: { value: number; label: string };
     valueFormatFn: (value: number) => string;
-    yTicks?: number[];
+    /** y-axis domain; `null` means "use the data's max". Defaults to `[0, null]`. */
+    yDomain?: [number, number | null];
+    /** Number, values, or a function of the scale (e.g. `ticksEvery(60)`); each tick gets a grid line. */
+    yTicks?: TicksConfig;
   }
 
   let {
@@ -42,6 +45,7 @@
     splineData,
     threshold,
     valueFormatFn,
+    yDomain = [0, null],
     yTicks,
   }: Props = $props();
 
@@ -86,23 +90,27 @@
 </script>
 
 <BarChart
-  data={rows}
-  x="date"
-  y="value"
-  yDomain={[0, null]}
-  padding={{ left: 32, bottom: 24 }}
   {annotations}
+  data={rows}
+  grid={false}
+  highlight={false}
+  padding={{ bottom: 24, left: 32 }}
   props={{
-    // BarChart draws bars with strokeWidth={1}; props.bars is applied after it, so this removes the outline.
     bars: { class: classes.bars, strokeWidth: 0 },
+    xAxis: { format: sundayLabel },
     yAxis: {
-      format: axisFormatFn,
-      label: leftAxisLabel,
       classes: { label: "m-8 font-semibold text-base" },
+      format: axisFormatFn,
+      // Draw grid lines from the axis so every tick (custom or default) has its line.
+      grid: true,
+      label: leftAxisLabel,
       ticks: yTicks,
     },
-    xAxis: { format: sundayLabel },
   }}
+  x="date"
+  y="value"
+  {yDomain}
+  yNice={false}
 >
   {#snippet aboveMarks()}
     <Spline y="ma" class={classes.spline} />
