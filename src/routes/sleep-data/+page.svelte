@@ -10,6 +10,7 @@
 
   import type { PageProps } from "./$types";
   import type { ChartData, TabNames } from "#lib/types.js";
+  import { withMovingAverage } from "#lib/chart-rows.js";
 
   import MyChart from "./my-chart.svelte";
   import MyTabItemTitle from "./my-tab-item-title.svelte";
@@ -280,7 +281,7 @@
           <div class="m-4">
             <div class="h-[60vh]">
               <Chart
-                data={filteredData.leakPercentileData}
+                data={withMovingAverage(filteredData.leakPercentileData, weeklyMovingAverageData.leakPercentileData)}
                 x="date"
                 xScale={scaleBand().padding(0.4)}
                 y="value"
@@ -310,7 +311,7 @@
                       rule
                     />
                     <Bars radius={4} rounded="top" class="fill-seal/70" />
-                    <Spline data={weeklyMovingAverageData.leakPercentileData} class="stroke-seal invert-60" />
+                    <Spline y="ma" class="stroke-seal invert-60" />
                     <Text
                       x={context.width}
                       y={context.yScale(lastMovingAverageDataPoint.leak)}

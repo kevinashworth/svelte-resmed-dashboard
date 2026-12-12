@@ -5,6 +5,7 @@
 
   import MyTooltip from "./my-tooltip.svelte";
   import type { ChartData } from "#lib/types.js";
+  import { withMovingAverage } from "#lib/chart-rows.js";
 
   interface Props {
     axisFormatFn?: (d: number) => string;
@@ -33,10 +34,13 @@
     splineData,
     valueFormatFn,
   }: Props = $props();
+
+  // One set of rows (bar value + moving average) so the tooltip always resolves to a bar.
+  const rows = $derived(withMovingAverage(data, splineData));
 </script>
 
 <Chart
-  {data}
+  data={rows}
   x="date"
   xScale={scaleBand().padding(0.4)}
   y="value"
@@ -65,7 +69,7 @@
         rule
       />
       <Bars radius={4} rounded="top" class={classes.bars} />
-      <Spline data={splineData} class={classes.spline} />
+      <Spline y="ma" class={classes.spline} />
       <Text
         x={context.width}
         y={lastMovingAverageDataPoint ? context.yScale(lastMovingAverageDataPoint) : 0}
