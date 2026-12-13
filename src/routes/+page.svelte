@@ -10,7 +10,7 @@
       </h2>
       <p class="mb-6 font-light text-gray-500 md:text-lg">
         This is a simple personal project. I built a web app to view my <span
-          class="text-accent-600 hover:text-accent-700 font-medium underline hover:decoration-2"
+          class="font-medium text-accent-600 underline hover:text-accent-700 hover:decoration-2"
         >
           <a href="https://myair.resmed.com"><span class="font-normal">my</span>Air</a>
         </span>
@@ -23,7 +23,7 @@
 
       <p class="mb-6 font-light text-gray-500 md:text-lg">
         Feel free to use this for yourself. You just need to get your own <span
-          class="text-accent-600 hover:text-accent-700 font-medium underline hover:decoration-2"
+          class="font-medium text-accent-600 underline hover:text-accent-700 hover:decoration-2"
         >
           <a href="https://myair.resmed.com"><span class="font-normal">my</span>Air</a>
         </span>

@@ -179,10 +179,10 @@
 <div class="p-4">
   <!-- Date Range Controls -->
   <div class="mb-6 inline-block rounded-lg p-4">
-    <h1 class="text-primary mb-4 text-xl font-bold">ResMed Sleep Data</h1>
+    <h1 class="mb-4 text-xl font-bold text-primary">ResMed Sleep Data</h1>
     <div class="flex flex-row items-start gap-4">
       <div class="flex items-center gap-3">
-        <label for="preset-range" class="text-primary text-sm font-semibold">Date Range</label>
+        <label for="preset-range" class="text-sm font-semibold text-primary">Date Range</label>
         <select
           id="preset-range"
           class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
