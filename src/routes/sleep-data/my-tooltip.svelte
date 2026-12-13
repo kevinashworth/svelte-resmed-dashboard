@@ -1,14 +1,20 @@
 <script lang="ts">
   import { Tooltip } from "layerchart";
-  import { format, PeriodType } from "@layerstack/utils";
 
   interface Props {
     valueFormatFn: (value: number) => string;
     labelFormatFn?: (date: Date) => string;
   }
 
+  // e.g. "Sunday, January 4"
+  const labelFormat = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+
   function defaultLabelFormatFn(date: Date): string {
-    return format(date, PeriodType.Custom, { custom: "eeee, MMMM d" });
+    return labelFormat.format(date);
   }
 
   let { valueFormatFn, labelFormatFn = defaultLabelFormatFn }: Props = $props();

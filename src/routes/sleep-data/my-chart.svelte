@@ -7,7 +7,6 @@
 -->
 <script lang="ts">
   import { BarChart, Spline, type ChartAnnotations, type TicksConfig } from "layerchart";
-  import { format, PeriodType } from "@layerstack/utils";
 
   import MyTooltip from "./my-tooltip.svelte";
   import type { ChartData } from "#lib/types.js";
@@ -52,8 +51,11 @@
   // One set of rows (bar value + moving average) so the tooltip always resolves to a bar.
   const rows = $derived(withMovingAverage(data, splineData));
 
+  // e.g. "1/4"
+  const dayFormat = new Intl.DateTimeFormat("en-US", { month: "numeric", day: "numeric" });
+
   function sundayLabel(d: Date) {
-    return new Date(d).getDay() === 0 ? format(d, PeriodType.Day, { variant: "short" }) : "";
+    return new Date(d).getDay() === 0 ? dayFormat.format(d) : "";
   }
 
   const annotations: ChartAnnotations = $derived.by(() => {
