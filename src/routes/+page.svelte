@@ -28,11 +28,13 @@
           <a href="https://myair.resmed.com"><span class="font-normal">my</span>Air</a>
         </span>
         data. To do so, copy your data into the
-        <code class="text-amber-900">data/monthlySleepRecords</code>
+        <code class="whitespace-nowrap text-amber-900">src/data/monthlySleepRecords</code>
         folder, with filenames of the pattern
-        <code class="text-amber-900">2025-02.json</code>. Each month is a POST network request to a URL ending in
-        <code class="text-amber-900">/graphql</code>. So, open your browser’s dev tools and copy the request’s results
-        from the dev tools to a file that you create. It’s GraphQL data, but you can save it as-is to JSON.
+        <code class="whitespace-nowrap text-amber-900">2025-02.json</code>. Each month is a POST network request to a
+        URL ending in
+        <code class="whitespace-nowrap text-amber-900">/graphql</code>. So, open your browser’s dev tools and copy the
+        request’s results from the dev tools to a file that you create. It’s GraphQL data, but you can save it as-is to
+        JSON.
       </p>
 
       <div class="flex flex-wrap items-center gap-4">
