@@ -1,9 +1,7 @@
+@import "tailwindcss";
 @plugin "flowbite/plugin";
 
-@source "../node_modules/flowbite";
-@source "../node_modules/flowbite-svelte/dist";
-
-@import "tailwindcss";
+@source "../node_modules/flowbite-svelte/dist/tabs";
 
 @theme {
   --color-primary-50: #fff5f2;
