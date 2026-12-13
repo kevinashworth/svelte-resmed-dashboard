@@ -18,10 +18,8 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "4.3.5",
-    "d3": "7.9.2",
-    "layerchart": "1.0.13",
-    "prismjs": "1.30.0",
-    "svelte-ux": "1.0.11",
+    "d3-array": "3.2.5",
+    "layerchart": "2.16.0",
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
@@ -29,10 +27,7 @@
     "@sveltejs/adapter-static": "4.0.1",
     "@sveltejs/kit": "3.5.2",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
-    "@types/d3": "7.4.3",
     "@types/d3-array": "3.2.2",
-    "@types/d3-scale": "4.0.9",
-    "@types/prismjs": "1.26.6",
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-svelte": "3.24.1",

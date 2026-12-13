@@ -11,11 +11,12 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Cancel superseded PR runs; let every push to main finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality:
-    name: Type-check, Lint, Format
+    name: Type-check, Lint, Format, Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -31,3 +32,5 @@ jobs:
         run: npm run lint
       - name: Format check
         run: npm run format:check
+      - name: Build
+        run: npm run build

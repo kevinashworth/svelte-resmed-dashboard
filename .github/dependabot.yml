@@ -1,0 +1,9 @@
+version: 2
+updates:
+  # Keep workflow actions (actions/checkout, actions/setup-node) current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 3

@@ -1,8 +1,5 @@
 <script lang="ts">
-  import { Axis, Bars, Chart, Rule, Spline, Svg, Text } from "layerchart";
-  import { format, PeriodType } from "@layerstack/utils";
-  import { scaleBand } from "d3-scale";
-  import { blur, max } from "d3-array";
+  import { blur } from "d3-array";
   import { Tabs, TabItem } from "flowbite-svelte";
   import { onMount, onDestroy } from "svelte";
   import { SvelteDate } from "svelte/reactivity";
@@ -10,10 +7,10 @@
 
   import type { PageProps } from "./$types";
   import type { ChartData, TabNames } from "#lib/types.js";
+  import { ticksEvery } from "#lib/ticks.js";
 
   import MyChart from "./my-chart.svelte";
   import MyTabItemTitle from "./my-tab-item-title.svelte";
-  import MyTooltip from "./my-tooltip.svelte";
 
   let { data }: PageProps = $props();
 
@@ -169,6 +166,7 @@
     if (!data || data.length === 0) return 0;
     return data[data.length - 1].value;
   }
+
   const lastMovingAverageDataPoint = $derived({
     events: last(weeklyMovingAverageData.eventsData),
     leak: last(weeklyMovingAverageData.leakPercentileData),
@@ -181,10 +179,10 @@
 <div class="p-4">
   <!-- Date Range Controls -->
   <div class="mb-6 inline-block rounded-lg p-4">
-    <h1 class="text-primary mb-4 text-xl font-bold">ResMed Sleep Data</h1>
+    <h1 class="mb-4 text-xl font-bold text-primary">ResMed Sleep Data</h1>
     <div class="flex flex-row items-start gap-4">
       <div class="flex items-center gap-3">
-        <label for="preset-range" class="text-primary text-sm font-semibold">Date Range</label>
+        <label for="preset-range" class="text-sm font-semibold text-primary">Date Range</label>
         <select
           id="preset-range"
           class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
@@ -261,6 +259,7 @@
                 lastMovingAverageDataPoint={lastMovingAverageDataPoint.usage}
                 splineData={weeklyMovingAverageData.totalUsageData}
                 valueFormatFn={(value) => `${Math.floor(value / 60)}hrs ${value % 60}mins`}
+                yTicks={ticksEvery(120)}
               />
             </div>
           </div>
@@ -279,59 +278,21 @@
           <!-- 2. MASK SEAL Chart // leakPercentile is MASK SEAL // -->
           <div class="m-4">
             <div class="h-[60vh]">
-              <Chart
+              <MyChart
+                classes={{
+                  bars: "fill-seal/70",
+                  spline: "stroke-seal invert-60",
+                  text: "stroke-seal/70 fill-seal text-xs invert-60",
+                }}
                 data={filteredData.leakPercentileData}
-                x="date"
-                xScale={scaleBand().padding(0.4)}
-                y="value"
-                yDomain={[0, null]}
-                padding={{ left: 32, bottom: 24 }}
-                tooltip={{ mode: "band" }}
-                let:width
-                let:yScale
-              >
-                {@const maxx = max(filteredData.leakPercentileData, (d) => d.value) ?? 10}
-                <Svg>
-                  <Axis
-                    placement="left"
-                    grid
-                    rule
-                    label="Leak (L/min)"
-                    classes={{
-                      label: "m-8 font-semibold text-base",
-                    }}
-                    ticks={[...Array(Math.ceil(maxx / 10)).keys()].map((x) => x * 10)}
-                  />
-                  <Axis
-                    placement="bottom"
-                    format={(d) => {
-                      const date = new Date(d);
-                      return date.getDay() === 0 ? format(d, PeriodType.Day, { variant: "short" }) : "";
-                    }}
-                    rule
-                  />
-                  <Bars radius={4} rounded="top" class="fill-seal/70" />
-                  <Spline data={weeklyMovingAverageData.leakPercentileData} class="stroke-seal invert-60" />
-                  <Text
-                    x={width}
-                    y={yScale(lastMovingAverageDataPoint.leak)}
-                    dy={-12}
-                    value="Moving Average"
-                    textAnchor="end"
-                    class="stroke-seal/70 fill-seal text-xs invert-60"
-                  />
-                  <Rule y={24} class="stroke-gray-400 stroke-1" />
-                  <Text
-                    x={width}
-                    y={yScale(24)}
-                    dy={-4}
-                    value="Threshold 24 L/min"
-                    textAnchor="end"
-                    class="fill-gray-400 text-xs"
-                  />
-                </Svg>
-                <MyTooltip valueFormatFn={(value) => `${value} L/min`} />
-              </Chart>
+                lastMovingAverageDataPoint={lastMovingAverageDataPoint.leak}
+                axisFormatFn={(d) => d.toFixed(0)}
+                leftAxisLabel="Leak (L/min)"
+                splineData={weeklyMovingAverageData.leakPercentileData}
+                threshold={{ value: 24, label: "Threshold 24 L/min" }}
+                valueFormatFn={(value) => `${value} L/min`}
+                yTicks={ticksEvery(10)}
+              />
             </div>
           </div>
         </TabItem>
@@ -359,7 +320,9 @@
                 }}
                 data={filteredData.eventsData}
                 lastMovingAverageDataPoint={lastMovingAverageDataPoint.events}
+                axisFormatFn={(d) => d.toFixed(1)}
                 leftAxisLabel="Events/hour"
+                yTicks={ticksEvery(1)}
                 splineData={weeklyMovingAverageData.eventsData}
                 valueFormatFn={(value) => `${value} events/hour`}
               />
@@ -390,7 +353,9 @@
                 }}
                 data={filteredData.maskPairCountData}
                 lastMovingAverageDataPoint={lastMovingAverageDataPoint.mask}
+                axisFormatFn={(d) => d.toFixed(0)}
                 leftAxisLabel="On/Off"
+                yTicks={ticksEvery(2)}
                 splineData={weeklyMovingAverageData.maskPairCountData}
                 valueFormatFn={(value) => `${value} times`}
               />
@@ -421,7 +386,10 @@
                 }}
                 data={filteredData.sleepScoreData}
                 lastMovingAverageDataPoint={lastMovingAverageDataPoint.score}
+                axisFormatFn={(d) => d.toFixed(0)}
                 leftAxisLabel="Sleep Score"
+                yDomain={[0, 100]}
+                yTicks={[0, 20, 40, 60, 80, 100]}
                 splineData={weeklyMovingAverageData.sleepScoreData}
                 valueFormatFn={(value) => `${value}/100`}
               />
