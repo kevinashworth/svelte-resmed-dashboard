@@ -40,7 +40,7 @@ When you have new myAir data to add to the dashboard:
 
 | Command                                   | Description                                                 |
 | ----------------------------------------- | ----------------------------------------------------------- |
-| `npm run dev`                             | Start dev server on port 3030                               |
+| `npm run dev`                             | Start dev server on port 5173                               |
 | `npm run build`                           | Production build                                            |
 | `npm run lint`                            | Run eslint                                                  |
 | `npm run format`                          | Format with prettier                                        |
