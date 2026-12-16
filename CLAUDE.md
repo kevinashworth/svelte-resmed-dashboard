@@ -52,6 +52,9 @@ Non-obvious behaviour that the current code depends on:
 - **Theme variables:** Tailwind outputs `@theme` variables only when a scanned class uses them. layerchart reads `--color-surface-content`, `--color-surface-100` and `--color-primary` at runtime, with fallbacks. To set those for the charts, define them in `:root`, not `@theme`.
 - **Class sorting:** `.prettierrc` sets `tailwindStylesheet: "./src/app.css"`, so prettier-plugin-tailwindcss knows the theme colors (`primary-*`, `accent-*`, `hours`, `events`, …) and sorts them correctly.
 
-## Conventions
+## Git workflow / conventions
 
 - **Git:** work on a branch and open a PR; main is merged with merge commits. Commit messages follow Conventional Commits (`feat:`, `fix:`, `chore(deps):`, `refactor:`, `docs:`, `ci:`).
+- **Work on a branch, never on `main`.**
+- **Claude never pushes, merges, or opens PRs.**
+- **Dependency changes get their own commit.**
