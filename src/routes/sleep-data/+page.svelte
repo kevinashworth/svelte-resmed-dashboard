@@ -1,12 +1,13 @@
 <script lang="ts">
   import { blur } from "d3-array";
   import { Tabs, TabItem } from "flowbite-svelte";
-  import { onMount, onDestroy } from "svelte";
+  import { onMount } from "svelte";
   import { SvelteDate } from "svelte/reactivity";
-  import { browser } from "$app/env";
 
   import type { PageProps } from "./$types";
-  import type { ChartData, TabNames } from "#lib/types.js";
+  import { presetRange, toISODate } from "#lib/date-range.js";
+  import { getChartControls, saveChartControls } from "#lib/storage.js";
+  import type { ChartControls, ChartData, TabNames } from "#lib/types.js";
   import { ticksEvery } from "#lib/ticks.js";
 
   import MyChart from "./my-chart.svelte";
@@ -14,58 +15,50 @@
 
   let { data }: PageProps = $props();
 
-  // Date range control
-  let selectedPreset = $state("last60");
-  let startDate = $state("");
-  let endDate = $state("");
-  let currentTab: TabNames = $state("hours"); // default tab
+  // Date range and tab controls, persisted to local storage as one object.
+  // The dates stay empty until onMount, which runs only in the browser.
+  let chartControls: ChartControls = $state({
+    startDate: "",
+    endDate: "",
+    selectedPreset: "last60",
+    currentTab: "hours",
+  });
+  let controlsRestored = $state(false);
 
-  // On component mount, retrieve the current tab from local storage
   onMount(() => {
-    if (!browser) return;
-    const storedSelectedPreset = localStorage.getItem("selectedPreset");
-    const storedStartDate = localStorage.getItem("startDate");
-    const storedEndDate = localStorage.getItem("endDate");
-    const storedCurrentTab = localStorage.getItem("currentTab");
-    if (storedSelectedPreset) {
-      selectedPreset = storedSelectedPreset;
-    }
-    if (storedStartDate) {
-      startDate = storedStartDate;
-    }
-    if (storedEndDate) {
-      endDate = storedEndDate;
-    }
-    if (storedCurrentTab) {
-      currentTab = storedCurrentTab as TabNames;
-    }
-  });
-  onDestroy(() => {
-    if (!browser) return;
-    localStorage.setItem("startDate", startDate);
-    localStorage.setItem("endDate", endDate);
-    localStorage.setItem("selectedPreset", selectedPreset);
-    localStorage.setItem("currentTab", currentTab);
+    const stored = getChartControls();
+    if (stored) chartControls = stored;
+    // Recompute preset ranges so they move forward when newer data arrives.
+    applyPreset();
+    controlsRestored = true;
   });
 
-  function handleTabClick(tabName: TabNames) {
-    currentTab = tabName;
+  // Save on every change, but not before the stored controls are restored.
+  $effect(() => {
+    if (!controlsRestored) return;
+    saveChartControls($state.snapshot(chartControls));
+  });
+
+  function applyPreset() {
+    const range = presetRange(chartControls.selectedPreset, data.oldestDate, data.newestDate);
+    if (range) {
+      chartControls.startDate = range.startDate;
+      chartControls.endDate = range.endDate;
+    }
   }
 
-  // Initialize and update dates based on preset
-  $effect(() => {
-    if (startDate === "" && endDate === "" && selectedPreset === "last60") {
-      const sixtyDaysAgo = new SvelteDate(data.newestDate);
-      sixtyDaysAgo.setDate(data.newestDate.getDate() - 60);
-      startDate = sixtyDaysAgo.toISOString().split("T")[0];
-      endDate = data.newestDate.toISOString().split("T")[0];
-    }
-  });
+  function handleTabClick(tabName: TabNames) {
+    chartControls.currentTab = tabName;
+  }
+
+  function handleCustomDateChange() {
+    chartControls.selectedPreset = "custom";
+  }
 
   // Filter data based on selected date range
   const dateFilter = (d: { date: string | number | Date }): boolean => {
     const date = new SvelteDate(d.date);
-    return date >= new SvelteDate(startDate) && date <= new SvelteDate(endDate);
+    return date >= new SvelteDate(chartControls.startDate) && date <= new SvelteDate(chartControls.endDate);
   };
   const filteredData = $derived({
     eventsData: data.eventsData.filter(dateFilter),
@@ -75,51 +68,8 @@
     totalUsageData: data.totalUsageData.filter(dateFilter),
   });
 
-  function handlePresetChange() {
-    endDate = data.newestDate.toISOString().split("T")[0];
-    if (selectedPreset === "last30") {
-      const thirtyDaysAgo = new SvelteDate(data.newestDate);
-      thirtyDaysAgo.setDate(data.newestDate.getDate() - 30);
-      startDate = thirtyDaysAgo.toISOString().split("T")[0];
-    } else if (selectedPreset === "last60") {
-      const sixtyDaysAgo = new SvelteDate(data.newestDate);
-      sixtyDaysAgo.setDate(data.newestDate.getDate() - 60);
-      startDate = sixtyDaysAgo.toISOString().split("T")[0];
-    } else if (selectedPreset === "last90") {
-      const ninetyDaysAgo = new SvelteDate(data.newestDate);
-      ninetyDaysAgo.setDate(data.newestDate.getDate() - 90);
-      startDate = ninetyDaysAgo.toISOString().split("T")[0];
-    } else if (selectedPreset === "last180") {
-      const oneEightyDaysAgo = new SvelteDate(data.newestDate);
-      oneEightyDaysAgo.setDate(data.newestDate.getDate() - 180);
-      startDate = oneEightyDaysAgo.toISOString().split("T")[0];
-    } else if (selectedPreset === "lastMonth") {
-      const firstDayLastMonth = new SvelteDate(data.newestDate.getFullYear(), data.newestDate.getMonth() - 1, 1);
-      const lastDayLastMonth = new SvelteDate(data.newestDate.getFullYear(), data.newestDate.getMonth(), 0);
-      startDate = firstDayLastMonth.toISOString().split("T")[0];
-      endDate = lastDayLastMonth.toISOString().split("T")[0];
-    } else if (selectedPreset === "lastYear") {
-      const firstDayLastYear = new SvelteDate(data.newestDate.getFullYear() - 1, 0, 1);
-      const lastDayLastYear = new SvelteDate(data.newestDate.getFullYear(), 0, 0);
-      startDate = firstDayLastYear.toISOString().split("T")[0];
-      endDate = lastDayLastYear.toISOString().split("T")[0];
-    } else if (selectedPreset === "thisMonth") {
-      const firstDayThisMonth = new SvelteDate(data.newestDate.getFullYear(), data.newestDate.getMonth(), 1);
-      const lastDayThisMonth = new SvelteDate(data.newestDate.getFullYear(), data.newestDate.getMonth() + 1, 0);
-      startDate = firstDayThisMonth.toISOString().split("T")[0];
-      endDate = lastDayThisMonth.toISOString().split("T")[0];
-    } else if (selectedPreset === "thisYear") {
-      const firstDayThisYear = new SvelteDate(data.newestDate.getFullYear(), 0, 1);
-      startDate = firstDayThisYear.toISOString().split("T")[0];
-      endDate = data.newestDate.toISOString().split("T")[0];
-    } else if (selectedPreset === "allTime") {
-      startDate = data.oldestDate.toISOString().split("T")[0];
-    }
-  }
-
-  function handleCustomDateChange() {
-    selectedPreset = "custom";
-  }
+  const minDate = $derived(toISODate(data.oldestDate));
+  const maxDate = $derived(toISODate(data.newestDate));
 
   function blurred(data: ChartData[], windowSize: number) {
     const blurredValues = blur(
@@ -186,8 +136,8 @@
         <select
           id="preset-range"
           class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
-          bind:value={selectedPreset}
-          onchange={handlePresetChange}
+          bind:value={chartControls.selectedPreset}
+          onchange={applyPreset}
         >
           <option value="last30">Last 30 Days</option>
           <option value="last60">Last 60 Days</option>
@@ -207,10 +157,10 @@
           type="date"
           id="start-date"
           class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
-          bind:value={startDate}
+          bind:value={chartControls.startDate}
           onchange={handleCustomDateChange}
-          min={data.oldestDate.toISOString().split("T")[0]}
-          max={data.newestDate.toISOString().split("T")[0]}
+          min={minDate}
+          max={maxDate}
         />
       </div>
       <div class="flex items-center gap-3">
@@ -219,10 +169,10 @@
           type="date"
           id="end-date"
           class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
-          bind:value={endDate}
+          bind:value={chartControls.endDate}
           onchange={handleCustomDateChange}
-          min={data.oldestDate.toISOString().split("T")[0]}
-          max={data.newestDate.toISOString().split("T")[0]}
+          min={minDate}
+          max={maxDate}
         />
       </div>
     </div>
@@ -234,7 +184,7 @@
     <div class="flex flex-col">
       <Tabs tabStyle="underline" class="flex-nowrap" classes={{ content: "rounded-b-lg bg-gray-50 p-4 pt-6" }}>
         <TabItem
-          open={currentTab === "hours"}
+          open={chartControls.currentTab === "hours"}
           class="me-8 w-32"
           activeClass="p-4 border-b-4 border-hours/80"
           inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
@@ -265,7 +215,7 @@
           </div>
         </TabItem>
         <TabItem
-          open={currentTab === "leak"}
+          open={chartControls.currentTab === "leak"}
           class="mx-8 w-32"
           activeClass="p-4 border-b-4 border-seal/80"
           inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
@@ -299,7 +249,7 @@
 
         <!-- EVENTS -->
         <TabItem
-          open={currentTab === "events"}
+          open={chartControls.currentTab === "events"}
           class="mx-8 w-32"
           activeClass="p-4 border-b-4 border-events/80"
           inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
@@ -332,7 +282,7 @@
 
         <!-- MASK ON/OFF -->
         <TabItem
-          open={currentTab === "mask"}
+          open={chartControls.currentTab === "mask"}
           class="mx-8 w-32"
           activeClass="p-4 border-b-4 border-mask/80"
           inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
@@ -365,7 +315,7 @@
 
         <!-- SCORE -->
         <TabItem
-          open={currentTab === "score"}
+          open={chartControls.currentTab === "score"}
           class="ms-8 w-32"
           activeClass="p-4 border-b-4 border-score/80"
           inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
