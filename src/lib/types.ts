@@ -17,4 +17,23 @@ export interface ChartData {
 }
 
 export type IconNames = "events" | "hours" | "leak" | "mask" | "score";
-export type TabNames = "events" | "hours" | "leak" | "mask" | "score";
+export type TabNames = IconNames;
+
+export type SelectedPresets =
+  | "last30"
+  | "last60"
+  | "last90"
+  | "last180"
+  | "lastMonth"
+  | "lastYear"
+  | "thisMonth"
+  | "thisYear"
+  | "allTime"
+  | "custom";
+
+export type ChartControls = {
+  startDate: string;
+  endDate: string;
+  selectedPreset: SelectedPresets;
+  currentTab: TabNames;
+};
