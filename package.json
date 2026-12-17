@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite dev",
+    "dev": "op run --environment ${OP_ENV_LOCAL:?set OP_ENV_LOCAL} -- vite dev --port 3031",
+    "dev:noenv": "vite dev --port 3031",
+    "env:check": "scripts/check-env.sh",
     "build": "vite build",
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo ''",

@@ -7,7 +7,8 @@ A personal dashboard of ResMed myAir CPAP sleep data: SvelteKit 3 + Svelte 5 (ru
 ## Commands
 
 ```bash
-npm run dev            # Vite dev server (default port 5173)
+npm run dev            # Vite dev server on port 3031, secrets from 1Password (op run)
+npm run dev:noenv      # same, without 1Password
 npm run check          # svelte-kit sync + svelte-check (types)
 npm run lint           # eslint
 npm run format:check   # prettier --check (npm run format to write)
@@ -17,7 +18,7 @@ npm run preview        # serve the build
 
 There are no tests. CI (`.github/workflows/ci.yml`) runs `npm ci`, then check → lint → format:check → build on PRs and on pushes to main. Run the same four before you call a change done.
 
-SvelteKit 3 refuses to start a second dev server for the same project. If one is already running on 5173, curl it rather than starting another.
+SvelteKit 3 refuses to start a second dev server for the same project. If one is already running on 3031, curl it rather than starting another.
 
 ## SvelteKit 3 specifics
 
