@@ -1,5 +1,6 @@
 export interface SleepRecord {
   ahi: number; // EVENTS (shown as events/hr)
+  ahiScore: number;
   leakPercentile: number; // MASK SEAL (shown rounded to nearest integer, as L/min)
   leakScore: number;
   maskPairCount: number; // MASK ON/OFF (shown as times)

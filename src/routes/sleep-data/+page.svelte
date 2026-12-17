@@ -4,7 +4,9 @@
   import { onMount } from "svelte";
   import { SvelteDate } from "svelte/reactivity";
 
+  import { enhance } from "$app/forms";
   import type { PageProps } from "./$types";
+  import Button from "#lib/components/Button.svelte";
   import { presetRange, toISODate } from "#lib/date-range.js";
   import { getChartControls, saveChartControls } from "#lib/storage.js";
   import type { ChartControls, ChartData, TabNames } from "#lib/types.js";
@@ -13,7 +15,19 @@
   import MyChart from "./my-chart.svelte";
   import MyTabItemTitle from "./my-tab-item-title.svelte";
 
-  let { data }: PageProps = $props();
+  let { data: pageData }: PageProps = $props();
+
+  // A user with no records gets empty series, and the page shows an empty state instead of the charts.
+  const noSeries = {
+    oldestDate: new Date(),
+    newestDate: new Date(),
+    eventsData: [],
+    leakPercentileData: [],
+    maskPairCountData: [],
+    sleepScoreData: [],
+    totalUsageData: [],
+  };
+  const data = $derived(pageData.series ?? noSeries);
 
   // Date range and tab controls, persisted to local storage as one object.
   // The dates stay empty until onMount, which runs only in the browser.
@@ -126,61 +140,75 @@
   });
 </script>
 
-<div class="p-4">
-  <!-- Date Range Controls -->
-  <div class="mb-6 inline-block rounded-lg p-4">
-    <h1 class="mb-4 text-xl font-bold text-primary">ResMed Sleep Data</h1>
-    <div class="flex flex-row items-start gap-4">
-      <div class="flex items-center gap-3">
-        <label for="preset-range" class="text-sm font-semibold text-primary">Date Range</label>
-        <select
-          id="preset-range"
-          class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
-          bind:value={chartControls.selectedPreset}
-          onchange={applyPreset}
-        >
-          <option value="last30">Last 30 Days</option>
-          <option value="last60">Last 60 Days</option>
-          <option value="last90">Last 90 Days</option>
-          <option value="last180">Last 180 Days</option>
-          <option value="lastMonth">Last Calendar Month</option>
-          <option value="lastYear">Last Calendar Year</option>
-          <option value="thisMonth">This Calendar Month</option>
-          <option value="thisYear">This Calendar Year</option>
-          <option value="allTime">All Days</option>
-          <option value="custom">Custom Range →</option>
-        </select>
-      </div>
-      <div class="flex items-center gap-3">
-        <label for="start-date" class="text-sm font-medium text-gray-700">Start Date</label>
-        <input
-          type="date"
-          id="start-date"
-          class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
-          bind:value={chartControls.startDate}
-          onchange={handleCustomDateChange}
-          min={minDate}
-          max={maxDate}
-        />
-      </div>
-      <div class="flex items-center gap-3">
-        <label for="end-date" class="text-sm font-medium text-gray-700">End Date</label>
-        <input
-          type="date"
-          id="end-date"
-          class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
-          bind:value={chartControls.endDate}
-          onchange={handleCustomDateChange}
-          min={minDate}
-          max={maxDate}
-        />
+{#snippet signOutForm()}
+  <form method="POST" action="/login?/signOut" use:enhance>
+    <Button type="submit" variant="secondary">Sign out</Button>
+  </form>
+{/snippet}
+
+{#if !pageData.series}
+  <div class="flex min-h-[60vh] flex-col items-center justify-center gap-4">
+    <p class="text-gray-700">No sleep data yet.</p>
+    {@render signOutForm()}
+  </div>
+{:else}
+  <div class="p-4">
+    <!-- Date Range Controls -->
+    <div class="mb-6 rounded-lg p-4">
+      <h1 class="mb-4 text-xl font-bold text-accent-500">
+        {pageData.showOwnerName ? "Kevin’s " : ""}<span class="text-accent-600">
+          Resmed <span class="font-normal">my</span>Air
+        </span> Sleep Data
+      </h1>
+      <div class="flex flex-row items-start gap-4">
+        <div class="flex items-center gap-3">
+          <label for="preset-range" class="text-sm font-semibold text-primary">Date Range</label>
+          <select
+            id="preset-range"
+            class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            bind:value={chartControls.selectedPreset}
+            onchange={applyPreset}
+          >
+            <option value="last30">Last 30 Days</option>
+            <option value="last60">Last 60 Days</option>
+            <option value="last90">Last 90 Days</option>
+            <option value="last180">Last 180 Days</option>
+            <option value="lastMonth">Last Calendar Month</option>
+            <option value="lastYear">Last Calendar Year</option>
+            <option value="thisMonth">This Calendar Month</option>
+            <option value="thisYear">This Calendar Year</option>
+            <option value="allTime">All Days</option>
+            <option value="custom">Custom Range →</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-3">
+          <label for="start-date" class="text-sm font-medium text-gray-700">Start Date</label>
+          <input
+            type="date"
+            id="start-date"
+            class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            bind:value={chartControls.startDate}
+            onchange={handleCustomDateChange}
+            min={minDate}
+            max={maxDate}
+          />
+        </div>
+        <div class="flex items-center gap-3">
+          <label for="end-date" class="text-sm font-medium text-gray-700">End Date</label>
+          <input
+            type="date"
+            id="end-date"
+            class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            bind:value={chartControls.endDate}
+            onchange={handleCustomDateChange}
+            min={minDate}
+            max={maxDate}
+          />
+        </div>
+        <div class="ml-auto">{@render signOutForm()}</div>
       </div>
     </div>
-  </div>
 
-  {#if data.loadingError}
-    <div>No sleep data available.</div>
-  {:else}
     <div class="flex flex-col">
       <Tabs tabStyle="underline" class="flex-nowrap" classes={{ content: "rounded-b-lg bg-gray-50 p-4 pt-6" }}>
         <TabItem
@@ -348,5 +376,5 @@
         </TabItem>
       </Tabs>
     </div>
-  {/if}
-</div>
+  </div>
+{/if}
