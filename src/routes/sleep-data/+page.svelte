@@ -152,7 +152,7 @@
     {@render signOutForm()}
   </div>
 {:else}
-  <div class="p-4">
+  <div>
     <!-- Date Range Controls -->
     <div class="mb-6 rounded-lg p-4">
       <h1 class="mb-4 text-xl font-bold text-accent-500">
@@ -210,10 +210,10 @@
     </div>
 
     <div class="flex flex-col">
-      <Tabs tabStyle="underline" class="flex-nowrap" classes={{ content: "rounded-b-lg bg-gray-50 p-4 pt-6" }}>
+      <Tabs tabStyle="underline" class="flex-nowrap pl-10" classes={{ content: "rounded-b-lg bg-gray-50 p-4 pt-6" }}>
         <TabItem
           open={chartControls.currentTab === "hours"}
-          class="me-8 w-32"
+          class="pr-4"
           activeClass="p-4 border-b-4 border-hours/80"
           inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
           onclick={() => handleTabClick("hours")}
@@ -244,7 +244,7 @@
         </TabItem>
         <TabItem
           open={chartControls.currentTab === "leak"}
-          class="mx-8 w-32"
+          class="px-4"
           activeClass="p-4 border-b-4 border-seal/80"
           inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
           onclick={() => handleTabClick("leak")}
@@ -278,7 +278,7 @@
         <!-- EVENTS -->
         <TabItem
           open={chartControls.currentTab === "events"}
-          class="mx-8 w-32"
+          class="px-4"
           activeClass="p-4 border-b-4 border-events/80"
           inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
           onclick={() => handleTabClick("events")}
@@ -311,7 +311,7 @@
         <!-- MASK ON/OFF -->
         <TabItem
           open={chartControls.currentTab === "mask"}
-          class="mx-8 w-32"
+          class="px-4"
           activeClass="p-4 border-b-4 border-mask/80"
           inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
           onclick={() => handleTabClick("mask")}
@@ -344,7 +344,7 @@
         <!-- SCORE -->
         <TabItem
           open={chartControls.currentTab === "score"}
-          class="ms-8 w-32"
+          class="pl-4"
           activeClass="p-4 border-b-4 border-score/80"
           inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
           onclick={() => handleTabClick("score")}
