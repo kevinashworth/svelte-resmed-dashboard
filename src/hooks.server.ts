@@ -8,6 +8,7 @@ import type { Handle } from "@sveltejs/kit/hooks";
 
 import { PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from "$app/env/public";
 import type { Database } from "#lib/supabase/database.types.js";
+import { isDemoMode, isDemoUser } from "#lib/server/demo.js";
 import {
   isSupabaseReachable,
   reportSupabaseUnreachable,
@@ -56,6 +57,13 @@ export const handle: Handle = async ({ event, resolve }) => {
   }
 
   event.locals.claims = data?.claims ?? null;
+
+  // Turning demo mode off also ends demo sessions that are still signed in. "local" signs out only
+  // this browser; the redirect below then sends it to /login with the session cookies cleared.
+  if (event.locals.claims && !isDemoMode() && isDemoUser(event.locals.claims.email)) {
+    await event.locals.supabase.auth.signOut({ scope: "local" });
+    event.locals.claims = null;
+  }
 
   const isLoginPage = event.url.pathname.startsWith("/login");
 
