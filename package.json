@@ -7,6 +7,7 @@
     "dev": "op run --environment ${OP_ENV_LOCAL:?set OP_ENV_LOCAL} -- vite dev --port 3031",
     "dev:noenv": "vite dev --port 3031",
     "env:check": "scripts/check-env.sh",
+    "check:shared": "scripts/check-shared.sh",
     "build": "vite build",
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo ''",
@@ -16,7 +17,11 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "validate": "npm run lint && npm run format:check"
+    "validate": "npm run lint && npm run format:check",
+    "db:seed": "op run --environment ${OP_ENV_LOCAL:?set OP_ENV_LOCAL} -- node scripts/seed-supabase.mjs",
+    "db:seed:demo": "op run --environment ${OP_ENV_LOCAL:?set OP_ENV_LOCAL} -- node scripts/seed-supabase.mjs --demo",
+    "db:seed:prod": "op run --environment ${OP_ENV_PROD:?set OP_ENV_PROD} -- node scripts/seed-supabase.mjs",
+    "db:test": "supabase test db"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
