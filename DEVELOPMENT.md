@@ -17,6 +17,15 @@ There are no `.env` files. `npm run dev` runs through [`op run`](https://www.1pa
 
    nextjs-resmed-dashboard uses the same two Environments.
 
+To check that an Environment holds every name in `env.example`, run:
+
+```bash
+npm run env:check          # resmed-local
+npm run env:check -- prod  # resmed-production
+```
+
+It prints `set` or `MISSING` for each name, never a value, and fails if a required name is missing. Names marked `# optional` in `env.example` are reported but don't fail the check.
+
 `op run` masks secret values in the output. `npm run dev:noenv` starts the dev server without 1Password, using only your shell's environment.
 
 ## Updating sleep data
@@ -57,14 +66,15 @@ When you have new myAir data to add to the dashboard:
 
 ## Available scripts
 
-| Command                                   | Description                                                 |
-| ----------------------------------------- | ----------------------------------------------------------- |
-| `npm run dev`                             | Start dev server on port 3031, with secrets from 1Password  |
-| `npm run dev:noenv`                       | Start dev server without 1Password                          |
-| `npm run build`                           | Production build                                            |
-| `npm run lint`                            | Run eslint                                                  |
-| `npm run format`                          | Format with prettier                                        |
-| `npm run check`                           | TypeScript type-check                                       |
-| `./scripts/update-data.sh`                | Read clipboard, process, and write sleep data (macOS/Linux) |
-| `node scripts/process-data.mjs --help`    | Data processing script help                                 |
-| `node scripts/process-data.mjs --migrate` | Convert all existing files to current format                |
+| Command                                   | Description                                                  |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `npm run dev`                             | Start dev server on port 3031, with secrets from 1Password   |
+| `npm run dev:noenv`                       | Start dev server without 1Password                           |
+| `npm run env:check [-- prod]`             | Check the 1Password Environment has every `env.example` name |
+| `npm run build`                           | Production build                                             |
+| `npm run lint`                            | Run eslint                                                   |
+| `npm run format`                          | Format with prettier                                         |
+| `npm run check`                           | TypeScript type-check                                        |
+| `./scripts/update-data.sh`                | Read clipboard, process, and write sleep data (macOS/Linux)  |
+| `node scripts/process-data.mjs --help`    | Data processing script help                                  |
+| `node scripts/process-data.mjs --migrate` | Convert all existing files to current format                 |
