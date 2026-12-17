@@ -40,5 +40,5 @@
   <h2 class="text-xs font-medium whitespace-nowrap text-gray-500">
     {title}
   </h2>
-  <div class="h-0 bg-white in-[.active]:bg-gray-50"></div>
+  <div class="h-0 w-24 bg-white in-[.active]:bg-gray-50"></div>
 </div>
