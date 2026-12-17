@@ -1,5 +1,24 @@
 # Development
 
+## Prerequisites
+
+### Secrets from 1Password
+
+There are no `.env` files. `npm run dev` runs through [`op run`](https://www.1password.dev/cli/secrets-environment-variables), which loads secrets from a 1Password Environment into the dev server's environment. `env.example` lists every name.
+
+1. Install the 1Password CLI (`brew install 1password-cli`) and turn on **Settings → Developer → Integrate with 1Password CLI** in the 1Password app.
+2. Sign in once with `op signin`.
+3. Export the two Environment IDs in your shell profile (for example `~/.zshrc`). Find each ID under **Developer → View Environments → View environment → Manage environment → Copy environment ID**.
+
+   ```bash
+   export OP_ENV_LOCAL=…   # resmed-local: the local Supabase stack
+   export OP_ENV_PROD=…    # resmed-production: the hosted project
+   ```
+
+   nextjs-resmed-dashboard uses the same two Environments.
+
+`op run` masks secret values in the output. `npm run dev:noenv` starts the dev server without 1Password, using only your shell's environment.
+
 ## Updating sleep data
 
 When you have new myAir data to add to the dashboard:
@@ -40,7 +59,8 @@ When you have new myAir data to add to the dashboard:
 
 | Command                                   | Description                                                 |
 | ----------------------------------------- | ----------------------------------------------------------- |
-| `npm run dev`                             | Start dev server on port 5173                               |
+| `npm run dev`                             | Start dev server on port 3031, with secrets from 1Password  |
+| `npm run dev:noenv`                       | Start dev server without 1Password                          |
 | `npm run build`                           | Production build                                            |
 | `npm run lint`                            | Run eslint                                                  |
 | `npm run format`                          | Format with prettier                                        |
