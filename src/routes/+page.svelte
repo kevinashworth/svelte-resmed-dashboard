@@ -28,7 +28,7 @@
           <a href="https://myair.resmed.com"><span class="font-normal">my</span>Air</a>
         </span>
         data. To do so, copy your data into the
-        <code class="whitespace-nowrap text-amber-900">src/data/monthlySleepRecords</code>
+        <code class="whitespace-nowrap text-amber-900">data/monthlySleepRecords</code>
         folder, with filenames of the pattern
         <code class="whitespace-nowrap text-amber-900">2025-02.json</code>. Each month is a POST network request to a
         URL ending in

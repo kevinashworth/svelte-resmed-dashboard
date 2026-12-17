@@ -6,7 +6,7 @@ export const load: PageLoad = async ({ fetch }) => {
   let loading = true;
   try {
     const months: string[] = Object.values(
-      import.meta.glob("/src/data/monthlySleepRecords/*.json", {
+      import.meta.glob("/data/monthlySleepRecords/*.json", {
         eager: true,
         query: "?url",
         import: "default",

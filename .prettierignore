@@ -2,3 +2,12 @@
 package-lock.json
 pnpm-lock.yaml
 yarn.lock
+
+# Shared with nextjs-resmed-dashboard, which formats them with oxfmt.
+# Keep them byte-identical there (npm run check:shared), so prettier must not rewrite them.
+/data/monthlySleepRecords
+/scripts/demo-scenarios.mjs
+/scripts/process-data.mjs
+/scripts/seed-supabase.mjs
+/src/lib/supabase/database.types.ts
+/supabase
