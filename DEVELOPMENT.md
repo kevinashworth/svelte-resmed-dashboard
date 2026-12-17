@@ -93,7 +93,7 @@ It compares this repo with `../nextjs-resmed-dashboard` (or the path you pass af
 | `npm run dev:noenv`                       | Start dev server without 1Password                           |
 | `npm run env:check [-- prod]`             | Check the 1Password Environment has every `env.example` name |
 | `npm run check:shared`                    | Check the shared files match nextjs-resmed-dashboard         |
-| `npm run build`                           | Production build                                             |
+| `npm run build`                           | Vercel build (no env vars needed)                            |
 | `npm run lint`                            | Run eslint                                                   |
 | `npm run format`                          | Format with prettier                                         |
 | `npm run check`                           | TypeScript type-check                                        |

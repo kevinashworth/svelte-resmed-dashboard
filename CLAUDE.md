@@ -2,7 +2,7 @@
 
 ## What this is
 
-A personal dashboard of ResMed myAir CPAP sleep data: SvelteKit 3 + Svelte 5 (runes), layerchart 2, Tailwind v4, flowbite-svelte. It builds to a fully prerendered static site, which is deployed to S3. There is no backend; the data is JSON committed to the repo.
+A personal dashboard of ResMed myAir CPAP sleep data: SvelteKit 3 + Svelte 5 (runes), layerchart 2, Tailwind v4, flowbite-svelte. It's server-rendered on Vercel (`@sveltejs/adapter-vercel`), with Supabase auth and Row Level Security. The sleep data is in Supabase; `data/monthlySleepRecords/*.json` is the copy the seed script loads. The old static site on S3 is frozen at its last build: nothing deploys to it any more.
 
 ## Commands
 
@@ -12,7 +12,7 @@ npm run dev:noenv      # same, without 1Password
 npm run check          # svelte-kit sync + svelte-check (types)
 npm run lint           # eslint
 npm run format:check   # prettier --check (npm run format to write)
-npm run build          # static build to dist/ (prerenders every page)
+npm run build          # Vercel build to .vercel/output (needs no env vars)
 npm run preview        # serve the build
 ```
 
@@ -26,12 +26,15 @@ SvelteKit 3 refuses to start a second dev server for the same project. If one is
 - Use the `#lib` alias, not `$lib`. Import with a `.js` suffix: `import { ticksEvery } from "#lib/ticks.js"`.
 - `$app/environment` is now `$app/env`.
 - `tsconfig.json` extends `$app/tsconfig`, which is generated into `node_modules/$app/`.
-- A route's `PageData` is typed only from its own `+page.ts`. A re-exported `load` loses its types.
-- `src/routes/+layout.ts` sets `prerender = true` and `trailingSlash = "always"`.
+- A route's `PageData` is typed only from its own `+page.ts` or `+page.server.ts`. A re-exported `load` loses its types.
+- `Handle` is imported from `@sveltejs/kit/hooks`, not `@sveltejs/kit`.
+- **Env vars:** there is no `$env/dynamic/*`. Variables are declared in `src/env.ts` with `defineEnvVars` and imported from `$app/env/public` or `$app/env/private`. `vite build` validates them while it analyses routes, so every variable has an optional `schema`, and `hooks.server.ts` returns a 500 when the Supabase ones are missing. CI builds with no env vars.
+- **Secrets on disk:** in dev, Kit writes the values of the `src/env.ts` variables into `.svelte-kit/generated/dev/env/` (gitignored). Don't search or read that directory.
 
 ## Data flow
 
-1. **Loader:** `src/routes/sleep-data/+page.ts` uses `import.meta.glob(..., { query: "?url" })` to turn every monthly JSON file into a URL, fetches them all, and concatenates them in filename order (oldest first).
+1. **Auth:** `src/hooks.server.ts` creates a Supabase server client per request (`locals.supabase`), verifies the session with `getClaims()` (`locals.claims`), sends signed-out visitors to `/login` and returns a 503 if Supabase is unreachable. `/login` has the `signIn`, `demo` and `signOut` form actions; `/` redirects to `/sleep-data`.
+   **Loader:** `src/routes/sleep-data/+page.server.ts` re-checks `locals.claims`, then `getFromSupabase()` (`src/lib/server/data.ts`) reads the user's rows in pages of 1,000 (RLS limits them to that user) and `toChartSeries()` builds the series. Nothing under `src/lib/server/` can reach the browser.
 2. **Series:** each `SleepRecord` (`src/lib/types.ts`) becomes five `ChartData { group, date, value }` series. `totalUsage` is in **minutes**, and the Hours chart formats it as hours.
 3. **Page:** `src/routes/sleep-data/+page.svelte` filters by the date-range preset or custom range and computes a 7-day moving average (trailing mean, then a small `d3-array` `blur`). It renders one `MyChart` per tab.
 
