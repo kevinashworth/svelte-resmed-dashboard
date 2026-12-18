@@ -1,12 +1,15 @@
 <!--
   The Score Breakdown tab: the four components of the myAir score stacked, with the score's moving average and
-  its last-point marker, as on the Next app's Breakdown tab. Columns or areas, like MyChart. The tooltip and
-  legend are layerchart's defaults, which list each component (and the tooltip the total).
+  its last-point marker, as on the Next app's Breakdown tab. Columns or areas, like MyChart. The legend is
+  layerchart's default; the tooltip is MyTooltip, listing each component and the total (the myAir score).
 -->
 <script lang="ts">
   import { AreaChart, BarChart, Spline, type ChartAnnotations } from "layerchart";
 
+  import { formatValue } from "#lib/format.js";
   import type { ChartData, ChartSeries } from "#lib/types.js";
+
+  import MyTooltip from "./my-tooltip.svelte";
 
   interface Props {
     /** Columns (bars) or areas. Defaults to columns. */
@@ -89,6 +92,10 @@
     {#snippet aboveMarks()}
       <Spline y="ma" class="stroke-score invert" />
     {/snippet}
+
+    {#snippet tooltip()}
+      <MyTooltip {series} valueFormatFn={formatValue.score} />
+    {/snippet}
   </AreaChart>
 {:else}
   <BarChart
@@ -107,6 +114,10 @@
   >
     {#snippet aboveMarks()}
       <Spline y="ma" class="stroke-score invert" />
+    {/snippet}
+
+    {#snippet tooltip()}
+      <MyTooltip {series} valueFormatFn={formatValue.score} />
     {/snippet}
   </BarChart>
 {/if}
