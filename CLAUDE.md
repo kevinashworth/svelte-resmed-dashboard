@@ -28,7 +28,7 @@ SvelteKit 3 refuses to start a second dev server for the same project. If one is
 - `tsconfig.json` extends `$app/tsconfig`, which is generated into `node_modules/$app/`.
 - A route's `PageData` is typed only from its own `+page.ts` or `+page.server.ts`. A re-exported `load` loses its types.
 - `Handle` is imported from `@sveltejs/kit/hooks`, not `@sveltejs/kit`.
-- **Env vars:** there is no `$env/dynamic/*`. Variables are declared in `src/env.ts` with `defineEnvVars` and imported from `$app/env/public` or `$app/env/private`. `vite build` validates them while it analyses routes, so every variable has an optional `schema`, and `hooks.server.ts` returns a 500 when the Supabase ones are missing. CI builds with no env vars.
+- **Env vars:** there is no `$env/dynamic/*`. Variables are declared in `src/env.ts` and imported from `$app/env/public` or `$app/env/private`. The comment at the top of `src/env.ts` explains why every variable is optional and how the build runs without them.
 - **Secrets on disk:** in dev, Kit writes the values of the `src/env.ts` variables into `.svelte-kit/generated/dev/env/` (gitignored). Don't search or read that directory.
 
 ## Data flow
@@ -58,7 +58,7 @@ Non-obvious behaviour that the current code depends on:
 
 ## Git workflow / conventions
 
-- **Git:** work on a branch and open a PR; main is merged with merge commits. Commit messages follow Conventional Commits (`feat:`, `fix:`, `chore(deps):`, `refactor:`, `docs:`, `ci:`).
+- Commit messages follow Conventional Commits (e.g. `feat:`, `fix:`, `chore(deps):`, `refactor:`, `docs:`, `ci:`).
 - **Work on a branch, never on `main`.**
 - **Claude never pushes, merges, or opens PRs.**
 - **Dependency changes get their own commit.**

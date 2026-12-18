@@ -1,4 +1,5 @@
-// Environment variables (SvelteKit 3). Import them from `$app/env/public` or `$app/env/private`.
+// Environment variables (SvelteKit 3, which has no `$env/dynamic/*`). Import them from `$app/env/public` or
+// `$app/env/private`.
 // None is `static`, so each is read when the server starts, not at build time, and a change only needs a restart.
 // The names are listed in env.example.
 //
