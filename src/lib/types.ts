@@ -1,3 +1,6 @@
+// The same names as nextjs-resmed-dashboard's src/lib/types.ts.
+
+// One night, with the JSON files' camelCase names. Supabase rows are mapped to this shape.
 export interface SleepRecord {
   ahi: number; // EVENTS (shown as events/hr)
   ahiScore: number;
@@ -12,9 +15,19 @@ export interface SleepRecord {
 }
 
 export interface ChartData {
-  group: string;
   date: Date;
   value: number;
+}
+
+// One series per chart, oldest first. The dates are YYYY-MM-DD.
+export interface ChartSeries {
+  oldestDate: string;
+  newestDate: string;
+  events: ChartData[];
+  hours: ChartData[];
+  leak: ChartData[];
+  mask: ChartData[];
+  score: ChartData[];
 }
 
 export type IconNames = "events" | "hours" | "leak" | "mask" | "score";
@@ -25,6 +38,7 @@ export type SelectedPresets =
   | "last60"
   | "last90"
   | "last180"
+  | "last365"
   | "lastMonth"
   | "lastYear"
   | "thisMonth"

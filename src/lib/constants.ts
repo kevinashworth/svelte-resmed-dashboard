@@ -7,6 +7,7 @@ export const SELECTED_PRESETS: readonly SelectedPresets[] = [
   "last60",
   "last90",
   "last180",
+  "last365",
   "lastMonth",
   "lastYear",
   "thisMonth",

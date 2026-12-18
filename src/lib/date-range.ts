@@ -1,48 +1,47 @@
 import type { SelectedPresets } from "#lib/types.js";
 
-export const toISODate = (date: Date): string => date.toISOString().split("T")[0];
+// The same function as nextjs-resmed-dashboard's src/lib/date-range.ts.
 
-function daysBefore(date: Date, days: number): Date {
-  const d = new Date(date);
-  d.setDate(date.getDate() - days);
-  return d;
-}
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * The start and end dates (YYYY-MM-DD) for a preset, relative to the newest
- * record. Returns null for "custom", whose dates are chosen by the user.
- */
+const toISODate = (date: Date) => date.toISOString().slice(0, 10);
+
+// The start and end dates (YYYY-MM-DD) for a preset, relative to the newest record. Returns null for "custom",
+// whose dates are chosen by the user. `new Date("YYYY-MM-DD")` is midnight UTC, so all the arithmetic is in UTC
+// and the result doesn't depend on the browser's time zone.
 export function presetRange(
   preset: SelectedPresets,
-  oldestDate: Date,
-  newestDate: Date,
+  oldestDate: string,
+  newestDate: string,
 ): { startDate: string; endDate: string } | null {
-  const year = newestDate.getFullYear();
-  const month = newestDate.getMonth();
-  const range = (start: Date, end: Date = newestDate) => ({
-    startDate: toISODate(start),
-    endDate: toISODate(end),
-  });
+  const newest = new Date(newestDate);
+  const year = newest.getUTCFullYear();
+  const month = newest.getUTCMonth();
+  const utc = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d));
+  const daysAgo = (days: number) => new Date(newest.getTime() - days * DAY_MS);
+  const range = (start: Date, end: Date = newest) => ({ startDate: toISODate(start), endDate: toISODate(end) });
 
   switch (preset) {
     case "last30":
-      return range(daysBefore(newestDate, 30));
+      return range(daysAgo(30));
     case "last60":
-      return range(daysBefore(newestDate, 60));
+      return range(daysAgo(60));
     case "last90":
-      return range(daysBefore(newestDate, 90));
+      return range(daysAgo(90));
     case "last180":
-      return range(daysBefore(newestDate, 180));
+      return range(daysAgo(180));
+    case "last365":
+      return range(daysAgo(365));
     case "lastMonth":
-      return range(new Date(year, month - 1, 1), new Date(year, month, 0));
+      return range(utc(year, month - 1, 1), utc(year, month, 0));
     case "lastYear":
-      return range(new Date(year - 1, 0, 1), new Date(year, 0, 0));
+      return range(utc(year - 1, 0, 1), utc(year, 0, 0));
     case "thisMonth":
-      return range(new Date(year, month, 1), new Date(year, month + 1, 0));
+      return range(utc(year, month, 1), utc(year, month + 1, 0));
     case "thisYear":
-      return range(new Date(year, 0, 1));
+      return range(utc(year, 0, 1));
     case "allTime":
-      return range(oldestDate);
+      return { startDate: oldestDate, endDate: newestDate };
     case "custom":
       return null;
   }

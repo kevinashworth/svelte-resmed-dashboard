@@ -1,16 +1,15 @@
 <script lang="ts">
-  import { blur } from "d3-array";
   import { Tabs, TabItem } from "flowbite-svelte";
   import { onMount, tick } from "svelte";
-  import { SvelteDate } from "svelte/reactivity";
 
   import { enhance } from "$app/forms";
   import type { PageProps } from "./$types";
   import Button from "#lib/components/Button.svelte";
   import SegmentedToggle from "#lib/components/SegmentedToggle.svelte";
-  import { presetRange, toISODate } from "#lib/date-range.js";
+  import { presetRange } from "#lib/date-range.js";
+  import { movingAverage } from "#lib/moving-average.js";
   import { getChartControls, saveChartControls } from "#lib/storage.js";
-  import type { ChartControls, ChartData, DataSource, TabNames } from "#lib/types.js";
+  import type { ChartControls, ChartData, ChartSeries, DataSource, TabNames } from "#lib/types.js";
   import { ticksEvery } from "#lib/ticks.js";
 
   import MyChart from "./my-chart.svelte";
@@ -19,14 +18,14 @@
   let { data: pageData }: PageProps = $props();
 
   // A user with no records gets empty series, and the page shows an empty state instead of the charts.
-  const noSeries = {
-    oldestDate: new Date(),
-    newestDate: new Date(),
-    eventsData: [],
-    leakPercentileData: [],
-    maskPairCountData: [],
-    sleepScoreData: [],
-    totalUsageData: [],
+  const noSeries: ChartSeries = {
+    oldestDate: "",
+    newestDate: "",
+    events: [],
+    hours: [],
+    leak: [],
+    mask: [],
+    score: [],
   };
   const data = $derived(pageData.series ?? noSeries);
 
@@ -55,6 +54,7 @@
   });
 
   function applyPreset() {
+    if (!pageData.series) return;
     const range = presetRange(chartControls.selectedPreset, data.oldestDate, data.newestDate);
     if (range) {
       chartControls.startDate = range.startDate;
@@ -88,60 +88,30 @@
   }
 
   // Filter data based on selected date range
-  const dateFilter = (d: { date: string | number | Date }): boolean => {
-    const date = new SvelteDate(d.date);
-    return date >= new SvelteDate(chartControls.startDate) && date <= new SvelteDate(chartControls.endDate);
+  const startTs = $derived(new Date(chartControls.startDate).getTime());
+  const endTs = $derived(new Date(chartControls.endDate).getTime());
+  const dateFilter = (point: ChartData): boolean => {
+    const ts = point.date.getTime();
+    return ts >= startTs && ts <= endTs;
   };
   const filteredData = $derived({
-    eventsData: data.eventsData.filter(dateFilter),
-    leakPercentileData: data.leakPercentileData.filter(dateFilter),
-    maskPairCountData: data.maskPairCountData.filter(dateFilter),
-    sleepScoreData: data.sleepScoreData.filter(dateFilter),
-    totalUsageData: data.totalUsageData.filter(dateFilter),
+    events: data.events.filter(dateFilter),
+    hours: data.hours.filter(dateFilter),
+    leak: data.leak.filter(dateFilter),
+    mask: data.mask.filter(dateFilter),
+    score: data.score.filter(dateFilter),
   });
 
-  const minDate = $derived(toISODate(data.oldestDate));
-  const maxDate = $derived(toISODate(data.newestDate));
+  const minDate = $derived(data.oldestDate);
+  const maxDate = $derived(data.newestDate);
 
-  function blurred(data: ChartData[], windowSize: number) {
-    const blurredValues = blur(
-      data.map((d) => d.value),
-      windowSize,
-    );
-    return data.map((d, i) => ({
-      ...d,
-      value: blurredValues[i] || d.value, // Maintain original value if no blur
-    }));
-  }
-
-  const movingAverage = (data: ChartData[], windowSize: number) => {
-    return data.map((row, index, total) => {
-      const start = Math.max(0, index - windowSize);
-      const end = index;
-      const subset = total.slice(start, end + 1);
-      const sum = subset.reduce((a, b) => {
-        return a + b.value;
-      }, 0);
-      return {
-        group: row.group,
-        date: row.date,
-        value: sum / subset.length,
-      };
-    });
-  };
-
-  const blurredMovingAverage = (data: ChartData[], windowSize: number) => {
-    const ma = movingAverage(data, windowSize);
-    const b = blurred(ma, 0.5);
-    return b;
-  };
-
+  // Trailing 7-night mean, the same as the Next app's.
   const weeklyMovingAverageData = $derived({
-    eventsData: blurredMovingAverage(filteredData.eventsData, 7),
-    leakPercentileData: blurredMovingAverage(filteredData.leakPercentileData, 7),
-    maskPairCountData: blurredMovingAverage(filteredData.maskPairCountData, 7),
-    sleepScoreData: blurredMovingAverage(filteredData.sleepScoreData, 7),
-    totalUsageData: blurredMovingAverage(filteredData.totalUsageData, 7),
+    events: movingAverage(filteredData.events, 7),
+    hours: movingAverage(filteredData.hours, 7),
+    leak: movingAverage(filteredData.leak, 7),
+    mask: movingAverage(filteredData.mask, 7),
+    score: movingAverage(filteredData.score, 7),
   });
 
   function last(data: ChartData[]) {
@@ -150,11 +120,11 @@
   }
 
   const lastMovingAverageDataPoint = $derived({
-    events: last(weeklyMovingAverageData.eventsData),
-    leak: last(weeklyMovingAverageData.leakPercentileData),
-    mask: last(weeklyMovingAverageData.maskPairCountData),
-    score: last(weeklyMovingAverageData.sleepScoreData),
-    usage: last(weeklyMovingAverageData.totalUsageData),
+    events: last(weeklyMovingAverageData.events),
+    hours: last(weeklyMovingAverageData.hours),
+    leak: last(weeklyMovingAverageData.leak),
+    mask: last(weeklyMovingAverageData.mask),
+    score: last(weeklyMovingAverageData.score),
   });
 </script>
 
@@ -230,6 +200,7 @@
             <option value="last60">Last 60 Days</option>
             <option value="last90">Last 90 Days</option>
             <option value="last180">Last 180 Days</option>
+            <option value="last365">Last 365 Days</option>
             <option value="lastMonth">Last Calendar Month</option>
             <option value="lastYear">Last Calendar Year</option>
             <option value="thisMonth">This Calendar Month</option>
@@ -290,10 +261,10 @@
                   spline: "stroke-hours invert",
                   text: "fill-hours stroke-hours/60 text-xs invert",
                 }}
-                data={filteredData.totalUsageData}
+                data={filteredData.hours}
                 leftAxisLabel="Hours"
-                lastMovingAverageDataPoint={lastMovingAverageDataPoint.usage}
-                splineData={weeklyMovingAverageData.totalUsageData}
+                lastMovingAverageDataPoint={lastMovingAverageDataPoint.hours}
+                splineData={weeklyMovingAverageData.hours}
                 valueFormatFn={(value) => `${Math.floor(value / 60)}hrs ${value % 60}mins`}
                 yTicks={ticksEvery(120)}
               />
@@ -303,7 +274,7 @@
         <TabItem
           open={chartControls.currentTab === "leak"}
           class="px-4"
-          activeClass="p-4 border-b-4 border-seal/80"
+          activeClass="p-4 border-b-4 border-leak/80"
           inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
           onclick={() => handleTabClick("leak")}
         >
@@ -316,15 +287,15 @@
             <div class="h-[60vh]">
               <MyChart
                 classes={{
-                  bars: "fill-seal/70",
-                  spline: "stroke-seal invert-60",
-                  text: "stroke-seal/70 fill-seal text-xs invert-60",
+                  bars: "fill-leak/70",
+                  spline: "stroke-leak invert-60",
+                  text: "stroke-leak/70 fill-leak text-xs invert-60",
                 }}
-                data={filteredData.leakPercentileData}
+                data={filteredData.leak}
                 lastMovingAverageDataPoint={lastMovingAverageDataPoint.leak}
                 axisFormatFn={(d) => d.toFixed(0)}
                 leftAxisLabel="Leak (L/min)"
-                splineData={weeklyMovingAverageData.leakPercentileData}
+                splineData={weeklyMovingAverageData.leak}
                 threshold={{ value: 24, label: "Threshold 24 L/min" }}
                 valueFormatFn={(value) => `${value} L/min`}
                 yTicks={ticksEvery(10)}
@@ -354,12 +325,12 @@
                   spline: "stroke-events invert-60",
                   text: "fill-events stroke-events/70 text-xs invert-60",
                 }}
-                data={filteredData.eventsData}
+                data={filteredData.events}
                 lastMovingAverageDataPoint={lastMovingAverageDataPoint.events}
                 axisFormatFn={(d) => d.toFixed(1)}
                 leftAxisLabel="Events/hour"
                 yTicks={ticksEvery(1)}
-                splineData={weeklyMovingAverageData.eventsData}
+                splineData={weeklyMovingAverageData.events}
                 valueFormatFn={(value) => `${value} events/hour`}
               />
             </div>
@@ -387,12 +358,12 @@
                   spline: "stroke-mask invert-60",
                   text: "stroke-mask/60 fill-mask text-xs invert-60",
                 }}
-                data={filteredData.maskPairCountData}
+                data={filteredData.mask}
                 lastMovingAverageDataPoint={lastMovingAverageDataPoint.mask}
                 axisFormatFn={(d) => d.toFixed(0)}
                 leftAxisLabel="On/Off"
                 yTicks={ticksEvery(2)}
-                splineData={weeklyMovingAverageData.maskPairCountData}
+                splineData={weeklyMovingAverageData.mask}
                 valueFormatFn={(value) => `${value} times`}
               />
             </div>
@@ -420,13 +391,13 @@
                   spline: "stroke-score invert",
                   text: "fill-score stroke-score/60 text-xs invert",
                 }}
-                data={filteredData.sleepScoreData}
+                data={filteredData.score}
                 lastMovingAverageDataPoint={lastMovingAverageDataPoint.score}
                 axisFormatFn={(d) => d.toFixed(0)}
                 leftAxisLabel="Sleep Score"
                 yDomain={[0, 100]}
                 yTicks={[0, 20, 40, 60, 80, 100]}
-                splineData={weeklyMovingAverageData.sleepScoreData}
+                splineData={weeklyMovingAverageData.score}
                 valueFormatFn={(value) => `${value}/100`}
               />
             </div>

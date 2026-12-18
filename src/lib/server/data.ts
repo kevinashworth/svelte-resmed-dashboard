@@ -3,7 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "#lib/supabase/database.types.js";
-import type { ChartData, SleepRecord } from "#lib/types.js";
+import type { ChartData, ChartSeries, SleepRecord } from "#lib/types.js";
 
 const PAGE_SIZE = 1000;
 
@@ -56,20 +56,21 @@ export function getFromJson(): SleepRecord[] {
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
 }
 
-// One series per chart, oldest first. Returns null when there are no records.
-export function toChartSeries(records: SleepRecord[]) {
+// One series per chart from either source. Returns null when there are no records, so a
+// signed-in user with no records gets an empty state instead of an error page.
+export function toChartSeries(records: SleepRecord[]): ChartSeries | null {
   if (records.length === 0) return null;
 
-  const series = (group: string, value: (record: SleepRecord) => number): ChartData[] =>
-    records.map((record) => ({ group, date: new Date(record.startDate), value: value(record) }));
+  const series = (value: (record: SleepRecord) => number): ChartData[] =>
+    records.map((record) => ({ date: new Date(record.startDate), value: value(record) }));
 
   return {
-    oldestDate: new Date(records[0].startDate),
-    newestDate: new Date(records[records.length - 1].startDate),
-    eventsData: series("Events", (r) => r.ahi),
-    leakPercentileData: series("Mask Seal", (r) => r.leakPercentile),
-    maskPairCountData: series("Mask On/Off", (r) => r.maskPairCount),
-    sleepScoreData: series("myAir Score", (r) => r.sleepScore),
-    totalUsageData: series("Usage Hours", (r) => r.totalUsage),
+    oldestDate: records[0].startDate,
+    newestDate: records[records.length - 1].startDate,
+    events: series((r) => r.ahi),
+    hours: series((r) => r.totalUsage),
+    leak: series((r) => r.leakPercentile),
+    mask: series((r) => r.maskPairCount),
+    score: series((r) => r.sleepScore),
   };
 }
