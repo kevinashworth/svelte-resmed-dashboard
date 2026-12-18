@@ -62,6 +62,15 @@
     }
   }
 
+  // A shadow at rest and, on focus, the accent ring SegmentedToggle uses, as in the Next app. focus:ring-0 removes the
+  // flowbite plugin's 1px focus ring, which would otherwise show when the select's focus isn't :focus-visible.
+  const selectClass =
+    "rounded border-gray-300 text-sm shadow-sm focus:ring-0 focus-visible:shadow-none focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:ring-offset-2 focus-visible:outline-none";
+  // The date inputs use focus:, not focus-visible:, because Safari focuses the month/day/year fields inside a date
+  // input and then doesn't match :focus-visible on the input.
+  const dateInputClass =
+    "rounded border-gray-300 text-sm shadow-sm focus:shadow-none focus:ring-2 focus:ring-accent-600 focus:ring-offset-2 focus:outline-none";
+
   // Keeps a YYYY-MM-DD date within [min, max]. ISO dates compare correctly as strings.
   const clampDate = (date: string, min: string, max: string) => (date < min ? min : date > max ? max : date);
 
@@ -192,7 +201,7 @@
           <label for="preset-range" class="text-sm font-semibold text-primary">Date Range</label>
           <select
             id="preset-range"
-            class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            class={selectClass}
             bind:value={chartControls.selectedPreset}
             onchange={applyPreset}
           >
@@ -214,7 +223,7 @@
           <input
             type="date"
             id="start-date"
-            class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            class={dateInputClass}
             bind:value={chartControls.startDate}
             onchange={handleCustomDateChange}
             min={minDate}
@@ -226,7 +235,7 @@
           <input
             type="date"
             id="end-date"
-            class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            class={dateInputClass}
             bind:value={chartControls.endDate}
             onchange={handleCustomDateChange}
             min={minDate}
