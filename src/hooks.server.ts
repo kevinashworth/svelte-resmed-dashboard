@@ -16,7 +16,7 @@ import {
 } from "#lib/server/supabase-connection.js";
 
 export const handle: Handle = async ({ event, resolve }) => {
-  // src/env.ts can't require these, because the build would need them too.
+  // Required at runtime, but optional in src/env.ts (see the comment there).
   if (!PUBLIC_SUPABASE_URL || !PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     console.error("PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY must be set (see env.example).");
     return new Response("The service isn't configured.", { status: 500, headers: { "Cache-Control": "no-store" } });
