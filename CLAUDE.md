@@ -2,7 +2,7 @@
 
 ## What this is
 
-A personal dashboard of ResMed myAir CPAP sleep data: SvelteKit 3 + Svelte 5 (runes), layerchart 2, Tailwind v4, flowbite-svelte. It's server-rendered on Vercel (`@sveltejs/adapter-vercel`), with Supabase auth and Row Level Security. The sleep data is in Supabase; `data/monthlySleepRecords/*.json` is the copy the seed script loads. The old static site on S3 is frozen at its last build: nothing deploys to it any more.
+A personal dashboard of ResMed myAir CPAP sleep data: SvelteKit 3 + Svelte 5 (runes), layerchart 2, Tailwind v4, flowbite-svelte. It's server-rendered on Vercel (`@sveltejs/adapter-vercel`), with Supabase auth and Row Level Security. The sleep data is in Supabase; `data/monthlySleepRecords/*.json` is the copy the seed script loads, and the owner can also view it directly (the data source switch). The old static site on S3 is frozen at its last build: nothing deploys to it any more.
 
 ## Commands
 
@@ -34,7 +34,8 @@ SvelteKit 3 refuses to start a second dev server for the same project. If one is
 ## Data flow
 
 1. **Auth:** `src/hooks.server.ts` creates a Supabase server client per request (`locals.supabase`), verifies the session with `getClaims()` (`locals.claims`), sends signed-out visitors to `/login` and returns a 503 if Supabase is unreachable. `/login` has the `signIn`, `demo` and `signOut` form actions; `/` redirects to `/sleep-data`.
-   **Loader:** `src/routes/sleep-data/+page.server.ts` re-checks `locals.claims`, then `getFromSupabase()` (`src/lib/server/data.ts`) reads the user's rows in pages of 1,000 (RLS limits them to that user) and `toChartSeries()` builds the series. Nothing under `src/lib/server/` can reach the browser.
+   **Loader:** `src/routes/sleep-data/+page.server.ts` re-checks `locals.claims`, then loads from one of two backends in `src/lib/server/data.ts`: `getFromSupabase()` reads the user's rows in pages of 1,000 (RLS limits them to that user), and `getFromJson()` reads `data/monthlySleepRecords` through `import.meta.glob`. `toChartSeries()` builds the series from either. Nothing under `src/lib/server/` can reach the browser.
+   **Data source switch:** with `DATA_SOURCE_SWITCH=true`, the owner picks the source with a toggle that posts the `setDataSource` action, which sets a `data-source` cookie. `resolveDataSource()` (`src/lib/server/data-source.ts`) ignores the cookie for the demo user, who always gets Supabase. See DEVELOPMENT.md → Data source switch.
 2. **Series:** each `SleepRecord` (`src/lib/types.ts`) becomes five `ChartData { group, date, value }` series. `totalUsage` is in **minutes**, and the Hours chart formats it as hours.
 3. **Page:** `src/routes/sleep-data/+page.svelte` filters by the date-range preset or custom range and computes a 7-day moving average (trailing mean, then a small `d3-array` `blur`). It renders one `MyChart` per tab.
 
