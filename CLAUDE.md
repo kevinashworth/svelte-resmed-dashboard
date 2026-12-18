@@ -39,7 +39,12 @@ SvelteKit 3 refuses to start a second dev server for the same project. If one is
 2. **Series:** `toChartSeries()` turns each `SleepRecord` (`src/lib/types.ts`) into a `ChartSeries`: one `ChartData { date, value }` series per tab key (`events`, `hours`, `leak`, `mask`, `score`), the four score components under `scoreBreakdown`, plus `oldestDate`/`newestDate` as YYYY-MM-DD. `totalUsage` is in **minutes**, and the Hours chart formats it as hours.
 3. **Page:** `src/routes/sleep-data/+page.svelte` filters by the preset (`presetRange()`, `src/lib/date-range.ts`) or a custom range and computes a trailing 7-night mean (`movingAverage()`, `src/lib/moving-average.ts`). It renders one `MyChart` per tab, and `BreakdownChart` (`breakdown-chart.svelte`, the components stacked) on the Breakdown tab.
 
-The type names, `movingAverage()` and `presetRange()` match nextjs-resmed-dashboard's (`src/lib/types.ts`, `src/lib/moving-average.ts`, `src/lib/date-range.ts`), so both apps draw the same lines and pick the same ranges. Change them in both repos.
+## Keeping the two apps the same
+
+This app and nextjs-resmed-dashboard show the same data with the same features; only the framework differs. Two kinds of files tie them together:
+
+- **Byte-identical shared files:** `data/monthlySleepRecords/`, most of `scripts/`, `supabase/` and `src/lib/supabase/database.types.ts`. DEVELOPMENT.md → Files shared lists them. After changing one, copy it to the other repo and run `npm run check:shared`, which fails on any difference.
+- **Mirrored logic** (the same code apart from import paths; `types.ts` also has a few app-specific types): `src/lib/types.ts`, `moving-average.ts`, `date-range.ts`, `format.ts`, `storage.ts` and `constants.ts`. Both apps draw the same lines, pick the same ranges and format the same tooltips because of them. Change them in both repos; `check:shared` doesn't cover them.
 
 ## Chart (`src/routes/sleep-data/my-chart.svelte`)
 

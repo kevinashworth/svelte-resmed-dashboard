@@ -1,6 +1,8 @@
 import { CHART_CONTROLS_STORAGE_KEY, SELECTED_PRESETS, TAB_NAMES } from "#lib/constants.js";
 import type { ChartControls } from "#lib/types.js";
 
+// The same as nextjs-resmed-dashboard's src/lib/storage.ts.
+
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function isChartControls(value: unknown): value is ChartControls {

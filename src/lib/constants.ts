@@ -1,5 +1,7 @@
 import type { SelectedPresets, TabNames } from "#lib/types.js";
 
+// The same as nextjs-resmed-dashboard's src/lib/constants.ts.
+
 export const CHART_CONTROLS_STORAGE_KEY = "my-resmed-dashboard";
 
 export const SELECTED_PRESETS: readonly SelectedPresets[] = [
