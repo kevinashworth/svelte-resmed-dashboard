@@ -62,6 +62,15 @@
     }
   }
 
+  // A shadow at rest and, on focus, the accent ring SegmentedToggle uses, as in the Next app. focus:ring-0 removes the
+  // flowbite plugin's 1px focus ring, which would otherwise show when the select's focus isn't :focus-visible.
+  const selectClass =
+    "rounded border-gray-300 text-sm shadow-sm focus:ring-0 focus-visible:shadow-none focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:ring-offset-2 focus-visible:outline-none";
+  // The date inputs use focus:, not focus-visible:, because Safari focuses the month/day/year fields inside a date
+  // input and then doesn't match :focus-visible on the input.
+  const dateInputClass =
+    "rounded border-gray-300 text-sm shadow-sm focus:shadow-none focus:ring-2 focus:ring-accent-600 focus:ring-offset-2 focus:outline-none";
+
   // Keeps a YYYY-MM-DD date within [min, max]. ISO dates compare correctly as strings.
   const clampDate = (date: string, min: string, max: string) => (date < min ? min : date > max ? max : date);
 
@@ -192,7 +201,7 @@
           <label for="preset-range" class="text-sm font-semibold text-primary">Date Range</label>
           <select
             id="preset-range"
-            class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            class={selectClass}
             bind:value={chartControls.selectedPreset}
             onchange={applyPreset}
           >
@@ -214,7 +223,7 @@
           <input
             type="date"
             id="start-date"
-            class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            class={dateInputClass}
             bind:value={chartControls.startDate}
             onchange={handleCustomDateChange}
             min={minDate}
@@ -226,25 +235,30 @@
           <input
             type="date"
             id="end-date"
-            class="rounded border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
+            class={dateInputClass}
             bind:value={chartControls.endDate}
             onchange={handleCustomDateChange}
             min={minDate}
             max={maxDate}
           />
         </div>
-        {@render sourceToggle()}
-        <div class="ml-auto">{@render signOutForm()}</div>
+        <!-- The data source toggle and sign out sit together at the right end of the row. -->
+        <div class="ml-auto flex items-center gap-4">
+          {@render sourceToggle()}
+          {@render signOutForm()}
+        </div>
       </div>
     </div>
 
     <div class="flex flex-col">
+      <!-- Keyboard focus on a tab: a 2px outline just inside the edge, in the tab's color, as in the Next app. -->
       <Tabs tabStyle="underline" class="flex-nowrap pl-10" classes={{ content: "rounded-b-lg bg-gray-50 p-4 pt-6" }}>
         <TabItem
           open={chartControls.currentTab === "hours"}
           class="pr-4"
-          activeClass="p-4 border-b-4 border-hours/80"
-          inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
+          activeClass="p-4 border-b-4 border-hours/80 rounded-t-2xl"
+          inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
+          classes={{ button: "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-hours" }}
           onclick={() => handleTabClick("hours")}
         >
           {#snippet titleSlot()}
@@ -274,8 +288,9 @@
         <TabItem
           open={chartControls.currentTab === "leak"}
           class="px-4"
-          activeClass="p-4 border-b-4 border-leak/80"
-          inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
+          activeClass="p-4 border-b-4 border-leak/80 rounded-t-2xl"
+          inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
+          classes={{ button: "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-leak" }}
           onclick={() => handleTabClick("leak")}
         >
           {#snippet titleSlot()}
@@ -308,8 +323,9 @@
         <TabItem
           open={chartControls.currentTab === "events"}
           class="px-4"
-          activeClass="p-4 border-b-4 border-events/80"
-          inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
+          activeClass="p-4 border-b-4 border-events/80 rounded-t-2xl"
+          inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
+          classes={{ button: "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-events" }}
           onclick={() => handleTabClick("events")}
         >
           {#snippet titleSlot()}
@@ -341,8 +357,9 @@
         <TabItem
           open={chartControls.currentTab === "mask"}
           class="px-4"
-          activeClass="p-4 border-b-4 border-mask/80"
-          inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
+          activeClass="p-4 border-b-4 border-mask/80 rounded-t-2xl"
+          inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
+          classes={{ button: "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-mask" }}
           onclick={() => handleTabClick("mask")}
         >
           {#snippet titleSlot()}
@@ -374,8 +391,9 @@
         <TabItem
           open={chartControls.currentTab === "score"}
           class="pl-4"
-          activeClass="p-4 border-b-4 border-score/80"
-          inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
+          activeClass="p-4 border-b-4 border-score/80 rounded-t-2xl"
+          inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
+          classes={{ button: "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-score" }}
           onclick={() => handleTabClick("score")}
         >
           {#snippet titleSlot()}
