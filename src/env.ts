@@ -34,4 +34,8 @@ export const variables = defineEnvVars({
     schema: optional,
     description: "Password of the shared demo account.",
   },
+  DATA_SOURCE_SWITCH: {
+    schema: (value) => value === "true",
+    description: 'Set to "true" to let the owner switch /sleep-data between Supabase and the JSON files.',
+  },
 });

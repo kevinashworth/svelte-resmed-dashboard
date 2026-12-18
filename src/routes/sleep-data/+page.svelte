@@ -1,15 +1,16 @@
 <script lang="ts">
   import { blur } from "d3-array";
   import { Tabs, TabItem } from "flowbite-svelte";
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { SvelteDate } from "svelte/reactivity";
 
   import { enhance } from "$app/forms";
   import type { PageProps } from "./$types";
   import Button from "#lib/components/Button.svelte";
+  import SegmentedToggle from "#lib/components/SegmentedToggle.svelte";
   import { presetRange, toISODate } from "#lib/date-range.js";
   import { getChartControls, saveChartControls } from "#lib/storage.js";
-  import type { ChartControls, ChartData, TabNames } from "#lib/types.js";
+  import type { ChartControls, ChartData, DataSource, TabNames } from "#lib/types.js";
   import { ticksEvery } from "#lib/ticks.js";
 
   import MyChart from "./my-chart.svelte";
@@ -59,6 +60,23 @@
       chartControls.startDate = range.startDate;
       chartControls.endDate = range.endDate;
     }
+  }
+
+  // Keeps a YYYY-MM-DD date within [min, max]. ISO dates compare correctly as strings.
+  const clampDate = (date: string, min: string, max: string) => (date < min ? min : date > max ? max : date);
+
+  // The data-source form. The toggle shows the new choice at once (`pendingSource`) and is disabled until
+  // the action has run and `load` has returned the new data. The counterpart of Next's useOptimistic and
+  // useTransition in data-source-toggle.tsx.
+  let sourceForm: HTMLFormElement | undefined = $state();
+  let pendingSource: DataSource | null = $state(null);
+  const shownSource = $derived(pendingSource ?? pageData.dataSource);
+
+  async function handleSourceChange(value: string) {
+    pendingSource = value === "json" ? "json" : "supabase";
+    // Submit once Svelte has updated the hidden input's value.
+    await tick();
+    sourceForm?.requestSubmit();
   }
 
   function handleTabClick(tabName: TabNames) {
@@ -140,6 +158,38 @@
   });
 </script>
 
+{#snippet sourceToggle()}
+  {#if pageData.canSwitchSource}
+    <form
+      bind:this={sourceForm}
+      method="POST"
+      action="?/setDataSource"
+      use:enhance={() => {
+        return async ({ update }) => {
+          // update() re-runs `load` (invalidateAll), so the page now has the new source's data.
+          await update();
+          pendingSource = null;
+          // The new source can cover different dates, so keep the controls but clamp the range to it.
+          chartControls.startDate = clampDate(chartControls.startDate, minDate, maxDate);
+          chartControls.endDate = clampDate(chartControls.endDate, minDate, maxDate);
+        };
+      }}
+    >
+      <input type="hidden" name="dataSource" value={shownSource} />
+      <SegmentedToggle
+        label="Data Source"
+        options={[
+          { label: "Supabase", value: "supabase" },
+          { label: "JSON", value: "json" },
+        ]}
+        value={shownSource}
+        onChange={handleSourceChange}
+        disabled={pendingSource !== null}
+      />
+    </form>
+  {/if}
+{/snippet}
+
 {#snippet signOutForm()}
   <form method="POST" action="/login?/signOut" use:enhance>
     <Button type="submit" variant="secondary">Sign out</Button>
@@ -149,6 +199,7 @@
 {#if !pageData.series}
   <div class="flex min-h-[60vh] flex-col items-center justify-center gap-4">
     <p class="text-gray-700">No sleep data yet.</p>
+    {@render sourceToggle()}
     {@render signOutForm()}
   </div>
 {:else}
@@ -158,7 +209,13 @@
       <h1 class="mb-4 text-xl font-bold text-accent-500">
         {pageData.showOwnerName ? "Kevin’s " : ""}<span class="text-accent-600">
           Resmed <span class="font-normal">my</span>Air
-        </span> Sleep Data
+        </span>
+        Sleep Data
+        {#if pageData.dataSource === "json"}
+          <span class="ml-2 rounded bg-accent-100 px-1.5 py-0.5 align-middle text-xs font-semibold text-accent-700">
+            JSON
+          </span>
+        {/if}
       </h1>
       <div class="flex flex-row items-start gap-4">
         <div class="flex items-center gap-3">
@@ -205,6 +262,7 @@
             max={maxDate}
           />
         </div>
+        {@render sourceToggle()}
         <div class="ml-auto">{@render signOutForm()}</div>
       </div>
     </div>

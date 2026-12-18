@@ -104,3 +104,13 @@ It compares this repo with `../nextjs-resmed-dashboard` (or the path you pass af
 | `npm run db:seed:demo`                    | Reload the demo user's 730 most recent nights                |
 | `npm run db:seed:prod`                    | Load the sleep JSON into the hosted Supabase project         |
 | `npm run db:test`                         | Run the pgTAP database tests                                 |
+
+## Data source switch
+
+When `/sleep-data` is open, the owner can switch between **Supabase** and the **JSON** files in `data/monthlySleepRecords` with the **Data Source** toggle in the controls row. That's useful to check the JSON before seeding it, or to compare the two. A **JSON** badge in the heading shows when the JSON is in use.
+
+- Set `DATA_SOURCE_SWITCH=true` to show the toggle. It's private and read at runtime (see `src/env.ts`), so a change needs a restart, not a rebuild. When it's off, the app always uses Supabase.
+- The choice is stored in an HTTP-only `data-source` cookie, so the server renders the first paint from the right source. The `setDataSource` form action in `src/routes/sleep-data/+page.server.ts` sets it, and SvelteKit then re-runs `load`.
+- Login is always required. The JSON holds the owner's real nights, so the demo user never sees the toggle, and the server ignores the cookie for them: the action refuses to set it, and `load` uses Supabase whatever the cookie says.
+- `getFromJson()` in `src/lib/server/data.ts` loads the files with `import.meta.glob`, so Vite bundles them into the server function and Vercel needs no file tracing. Being under `src/lib/server/`, they can't reach the browser.
+- nextjs-resmed-dashboard has the same switch, built with a server action.

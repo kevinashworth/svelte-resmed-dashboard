@@ -38,3 +38,5 @@ export type ChartControls = {
   selectedPreset: SelectedPresets;
   currentTab: TabNames;
 };
+
+export type DataSource = "supabase" | "json";

@@ -1,4 +1,4 @@
-// Loads the signed-in user's sleep records. Row Level Security limits the rows to that user.
+// Loads the sleep records, from Supabase or from the JSON files, in one shape.
 // The counterpart of nextjs-resmed-dashboard's src/app/sleep-data/get-data.ts.
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -7,6 +7,7 @@ import type { ChartData, SleepRecord } from "#lib/types.js";
 
 const PAGE_SIZE = 1000;
 
+// The signed-in user's records from Supabase, oldest first. Row Level Security limits the rows to that user.
 export async function getFromSupabase(supabase: SupabaseClient<Database>): Promise<SleepRecord[]> {
   const rows = [];
   // Supabase returns at most 1,000 rows per request, so read in pages.
@@ -37,6 +38,22 @@ export async function getFromSupabase(supabase: SupabaseClient<Database>): Promi
     maskPairCount: row.mask_pair_count,
     leakPercentile: row.leak_percentile,
   }));
+}
+
+// Vite bundles the JSON into the server function at build time, so it works on Vercel with no fs (Next reads
+// the files with fs instead). This module is under src/lib/server/, so SvelteKit refuses to let it, and the
+// owner's real nights, reach the browser.
+const jsonFiles = import.meta.glob<SleepRecord[]>("/data/monthlySleepRecords/*.json", {
+  eager: true,
+  import: "default",
+});
+
+// The owner's records from the JSON files, oldest first. Only the owner can reach this (see
+// src/lib/server/data-source.ts). The files already use SleepRecord's camelCase names.
+export function getFromJson(): SleepRecord[] {
+  return Object.values(jsonFiles)
+    .flat()
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
 }
 
 // One series per chart, oldest first. Returns null when there are no records.
