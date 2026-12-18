@@ -243,8 +243,8 @@
         <TabItem
           open={chartControls.currentTab === "hours"}
           class="pr-4"
-          activeClass="p-4 border-b-4 border-hours/80"
-          inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
+          activeClass="p-4 border-b-4 border-hours/80 rounded-t-2xl"
+          inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
           onclick={() => handleTabClick("hours")}
         >
           {#snippet titleSlot()}
@@ -274,8 +274,8 @@
         <TabItem
           open={chartControls.currentTab === "leak"}
           class="px-4"
-          activeClass="p-4 border-b-4 border-leak/80"
-          inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
+          activeClass="p-4 border-b-4 border-leak/80 rounded-t-2xl"
+          inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
           onclick={() => handleTabClick("leak")}
         >
           {#snippet titleSlot()}
@@ -308,8 +308,8 @@
         <TabItem
           open={chartControls.currentTab === "events"}
           class="px-4"
-          activeClass="p-4 border-b-4 border-events/80"
-          inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
+          activeClass="p-4 border-b-4 border-events/80 rounded-t-2xl"
+          inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
           onclick={() => handleTabClick("events")}
         >
           {#snippet titleSlot()}
@@ -341,8 +341,8 @@
         <TabItem
           open={chartControls.currentTab === "mask"}
           class="px-4"
-          activeClass="p-4 border-b-4 border-mask/80"
-          inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
+          activeClass="p-4 border-b-4 border-mask/80 rounded-t-2xl"
+          inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
           onclick={() => handleTabClick("mask")}
         >
           {#snippet titleSlot()}
@@ -374,8 +374,8 @@
         <TabItem
           open={chartControls.currentTab === "score"}
           class="pl-4"
-          activeClass="p-4 border-b-4 border-score/80"
-          inactiveClass="border-b-4 border-transparent p-4 hover:border-gray-300"
+          activeClass="p-4 border-b-4 border-score/80 rounded-t-2xl"
+          inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
           onclick={() => handleTabClick("score")}
         >
           {#snippet titleSlot()}
