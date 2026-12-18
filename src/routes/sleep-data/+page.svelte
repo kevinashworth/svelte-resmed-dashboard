@@ -6,6 +6,7 @@
   import type { PageProps } from "./$types";
   import Button from "#lib/components/Button.svelte";
   import SegmentedToggle from "#lib/components/SegmentedToggle.svelte";
+  import Select from "#lib/components/Select.svelte";
   import { presetRange } from "#lib/date-range.js";
   import { formatValue } from "#lib/format.js";
   import { movingAverage } from "#lib/moving-average.js";
@@ -63,12 +64,9 @@
     }
   }
 
-  // A shadow at rest and, on focus, the accent ring SegmentedToggle uses, as in the Next app. focus:ring-0 removes the
-  // flowbite plugin's 1px focus ring, which would otherwise show when the select's focus isn't :focus-visible.
-  const selectClass =
-    "rounded border-gray-300 text-sm shadow-sm focus:ring-0 focus-visible:shadow-none focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:ring-offset-2 focus-visible:outline-none";
-  // The date inputs use focus:, not focus-visible:, because Safari focuses the month/day/year fields inside a date
-  // input and then doesn't match :focus-visible on the input.
+  // The date inputs: a shadow at rest and, on focus, the accent ring SegmentedToggle uses, as in the Next app. It's
+  // focus:, not focus-visible:, because Safari focuses the month/day/year fields inside a date input and then doesn't
+  // match :focus-visible on the input.
   const dateInputClass =
     "rounded border-gray-300 text-sm shadow-sm focus:shadow-none focus:ring-2 focus:ring-accent-600 focus:ring-offset-2 focus:outline-none";
 
@@ -198,29 +196,28 @@
         {/if}
       </h1>
       <div class="flex flex-row items-start gap-4">
+        <Select
+          id="preset-range"
+          name="Date Range"
+          autocomplete="off"
+          bind:value={chartControls.selectedPreset}
+          onchange={applyPreset}
+          selectClass="min-w-[180px]"
+        >
+          <option value="last30">Last 30 Days</option>
+          <option value="last60">Last 60 Days</option>
+          <option value="last90">Last 90 Days</option>
+          <option value="last180">Last 180 Days</option>
+          <option value="last365">Last 365 Days</option>
+          <option value="lastMonth">Last Calendar Month</option>
+          <option value="lastYear">Last Calendar Year</option>
+          <option value="thisMonth">This Calendar Month</option>
+          <option value="thisYear">This Calendar Year</option>
+          <option value="allTime">All Days</option>
+          <option value="custom">Custom Range →</option>
+        </Select>
         <div class="flex items-center gap-3">
-          <label for="preset-range" class="text-sm font-semibold text-primary">Date Range</label>
-          <select
-            id="preset-range"
-            class={selectClass}
-            bind:value={chartControls.selectedPreset}
-            onchange={applyPreset}
-          >
-            <option value="last30">Last 30 Days</option>
-            <option value="last60">Last 60 Days</option>
-            <option value="last90">Last 90 Days</option>
-            <option value="last180">Last 180 Days</option>
-            <option value="last365">Last 365 Days</option>
-            <option value="lastMonth">Last Calendar Month</option>
-            <option value="lastYear">Last Calendar Year</option>
-            <option value="thisMonth">This Calendar Month</option>
-            <option value="thisYear">This Calendar Year</option>
-            <option value="allTime">All Days</option>
-            <option value="custom">Custom Range →</option>
-          </select>
-        </div>
-        <div class="flex items-center gap-3">
-          <label for="start-date" class="text-sm font-medium text-gray-700">Start Date</label>
+          <label for="start-date" class="text-sm font-medium whitespace-nowrap text-gray-700">Start Date</label>
           <input
             type="date"
             id="start-date"
@@ -232,7 +229,7 @@
           />
         </div>
         <div class="flex items-center gap-3">
-          <label for="end-date" class="text-sm font-medium text-gray-700">End Date</label>
+          <label for="end-date" class="text-sm font-medium whitespace-nowrap text-gray-700">End Date</label>
           <input
             type="date"
             id="end-date"
