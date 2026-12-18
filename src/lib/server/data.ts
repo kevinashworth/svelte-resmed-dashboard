@@ -72,5 +72,11 @@ export function toChartSeries(records: SleepRecord[]): ChartSeries | null {
     leak: series((r) => r.leakPercentile),
     mask: series((r) => r.maskPairCount),
     score: series((r) => r.sleepScore),
+    scoreBreakdown: {
+      usage: series((r) => r.usageScore),
+      ahi: series((r) => r.ahiScore),
+      mask: series((r) => r.maskScore),
+      leak: series((r) => r.leakScore),
+    },
   };
 }

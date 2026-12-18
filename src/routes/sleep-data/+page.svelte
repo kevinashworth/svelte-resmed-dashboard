@@ -15,6 +15,7 @@
   import type { ChartControls, ChartData, ChartSeries, DataSource, TabNames } from "#lib/types.js";
   import { ticksEvery } from "#lib/ticks.js";
 
+  import BreakdownChart from "./breakdown-chart.svelte";
   import MyChart from "./my-chart.svelte";
   import MyTabItemTitle from "./my-tab-item-title.svelte";
 
@@ -29,6 +30,7 @@
     leak: [],
     mask: [],
     score: [],
+    scoreBreakdown: { usage: [], ahi: [], mask: [], leak: [] },
   };
   const data = $derived(pageData.series ?? noSeries);
 
@@ -131,6 +133,12 @@
     leak: data.leak.filter(dateFilter),
     mask: data.mask.filter(dateFilter),
     score: data.score.filter(dateFilter),
+    scoreBreakdown: {
+      usage: data.scoreBreakdown.usage.filter(dateFilter),
+      ahi: data.scoreBreakdown.ahi.filter(dateFilter),
+      mask: data.scoreBreakdown.mask.filter(dateFilter),
+      leak: data.scoreBreakdown.leak.filter(dateFilter),
+    },
   });
 
   const minDate = $derived(data.oldestDate);
@@ -424,7 +432,7 @@
         <!-- SCORE -->
         <TabItem
           open={chartControls.currentTab === "score"}
-          class="pl-4"
+          class="px-4"
           activeClass="p-4 border-b-4 border-score/80 rounded-t-2xl"
           inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
           classes={{ button: "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-score" }}
@@ -452,6 +460,31 @@
                 yTicks={[0, 20, 40, 60, 80, 100]}
                 splineData={weeklyMovingAverageData.score}
                 valueFormatFn={formatValue.score}
+              />
+            </div>
+          </div>
+        </TabItem>
+
+        <!-- SCORE BREAKDOWN -->
+        <TabItem
+          open={chartControls.currentTab === "scoreBreakdown"}
+          class="pl-4"
+          activeClass="p-4 border-b-4 border-score/80 rounded-t-2xl"
+          inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
+          classes={{ button: "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-score" }}
+          onclick={() => handleTabClick("scoreBreakdown")}
+        >
+          {#snippet titleSlot()}
+            <MyTabItemTitle name="score" title="(Breakdown)" />
+          {/snippet}
+
+          <!-- 6. SCORE BREAKDOWN Chart // usageScore, ahiScore, maskScore and leakScore stacked -->
+          <div class="m-4">
+            <div class="h-[60vh]">
+              <BreakdownChart
+                chartType={useColumns ? "columns" : "area"}
+                components={filteredData.scoreBreakdown}
+                movingAverage={weeklyMovingAverageData.score}
               />
             </div>
           </div>
