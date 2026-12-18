@@ -34,8 +34,8 @@
   let chartControls: ChartControls = $state({
     startDate: "",
     endDate: "",
-    selectedPreset: "last60",
-    currentTab: "hours",
+    selectedPreset: "last90",
+    currentTab: "score",
   });
   let controlsRestored = $state(false);
 
