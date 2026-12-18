@@ -58,7 +58,6 @@
     "npm": "11.x"
   },
   "imports": {
-    "#lib": "./src/lib/index.ts",
     "#lib/*": "./src/lib/*"
   }
 }
