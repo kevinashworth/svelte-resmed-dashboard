@@ -43,7 +43,7 @@ The type names, `movingAverage()` and `presetRange()` match nextjs-resmed-dashbo
 
 ## Chart (`src/routes/sleep-data/my-chart.svelte`)
 
-It's built on layerchart's simplified `<BarChart>` and configured through `props={{ bars, xAxis, yAxis }}` and `annotations`. Snippets are used only for the moving-average `Spline` and the custom tooltip. Keep `BarChart` props sorted alphabetically.
+It's built on layerchart's simplified `<BarChart>`, or `<AreaChart>` when the Area/Columns toggle (`chartType`) is on Area, and configured through `props={{ bars, xAxis, yAxis }}` and `annotations`. Snippets are used only for the moving-average `Spline` and the custom tooltip. Keep `BarChart` props sorted alphabetically.
 
 Non-obvious behaviour that the current code depends on:
 

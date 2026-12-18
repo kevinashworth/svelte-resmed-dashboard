@@ -1,12 +1,11 @@
 <!--
-  Sleep-data chart, built on layerchart's simplified <BarChart>.
-  BarChart draws the bars (radius 4, rounded top), grid, axes, baseline rule,
-  band tooltip context and hover highlight. Only the moving-average spline is
-  added (`aboveMarks`); the labels are data-positioned `annotations`, so no
-  pixel math with width / yScale is needed.
+  Sleep-data chart, built on layerchart's simplified <BarChart>, or <AreaChart> when `chartType` is "area"
+  (the Area/Columns toggle, as in the Next app). BarChart draws the bars (radius 4, rounded top), grid, axes,
+  baseline rule, band tooltip context and hover highlight. Only the moving-average spline is added (`aboveMarks`);
+  the labels are data-positioned `annotations`, so no pixel math with width / yScale is needed.
 -->
 <script lang="ts">
-  import { BarChart, Spline, type ChartAnnotations, type TicksConfig } from "layerchart";
+  import { AreaChart, BarChart, Spline, type ChartAnnotations, type TicksConfig } from "layerchart";
 
   import MyTooltip from "./my-tooltip.svelte";
   import type { ChartData } from "#lib/types.js";
@@ -14,6 +13,8 @@
 
   interface Props {
     axisFormatFn?: (d: number) => string;
+    /** Columns (bars) or an area. Defaults to columns. */
+    chartType?: "area" | "columns";
     classes: {
       bars: string;
       spline: string;
@@ -33,6 +34,7 @@
 
   let {
     axisFormatFn,
+    chartType = "columns",
     classes = {
       bars: "fill-score/80",
       spline: "stroke-score invert",
@@ -50,6 +52,16 @@
 
   // One set of rows (bar value + moving average) so the tooltip always resolves to a bar.
   const rows = $derived(withMovingAverage(data, splineData));
+
+  // The same y axis for both chart types.
+  const yAxis = $derived({
+    classes: { label: "m-8 font-semibold text-base" },
+    format: axisFormatFn,
+    // Draw grid lines from the axis so every tick (custom or default) has its line.
+    grid: true,
+    label: leftAxisLabel,
+    ticks: yTicks,
+  });
 
   // e.g. "1/4"
   const dayFormat = new Intl.DateTimeFormat("en-US", { month: "numeric", day: "numeric" });
@@ -91,34 +103,53 @@
   });
 </script>
 
-<BarChart
-  {annotations}
-  data={rows}
-  grid={false}
-  highlight={false}
-  padding={{ bottom: 24, left: 32 }}
-  props={{
-    bars: { class: classes.bars, strokeWidth: 0 },
-    xAxis: { format: sundayLabel },
-    yAxis: {
-      classes: { label: "m-8 font-semibold text-base" },
-      format: axisFormatFn,
-      // Draw grid lines from the axis so every tick (custom or default) has its line.
-      grid: true,
-      label: leftAxisLabel,
-      ticks: yTicks,
-    },
-  }}
-  x="date"
-  y="value"
-  {yDomain}
-  yNice={false}
->
-  {#snippet aboveMarks()}
-    <Spline y="ma" class={classes.spline} />
-  {/snippet}
+{#if chartType === "area"}
+  <!-- No line along the top of the area, as in the Next app. The time axis picks its own date labels. -->
+  <AreaChart
+    {annotations}
+    data={rows}
+    grid={false}
+    padding={{ bottom: 24, left: 32 }}
+    props={{
+      area: { class: classes.bars, fillOpacity: 1, line: false },
+      yAxis,
+    }}
+    x="date"
+    y="value"
+    {yDomain}
+    yNice={false}
+  >
+    {#snippet aboveMarks()}
+      <Spline y="ma" class={classes.spline} />
+    {/snippet}
 
-  {#snippet tooltip()}
-    <MyTooltip {valueFormatFn} />
-  {/snippet}
-</BarChart>
+    {#snippet tooltip()}
+      <MyTooltip {valueFormatFn} />
+    {/snippet}
+  </AreaChart>
+{:else}
+  <BarChart
+    {annotations}
+    data={rows}
+    grid={false}
+    highlight={false}
+    padding={{ bottom: 24, left: 32 }}
+    props={{
+      bars: { class: classes.bars, strokeWidth: 0 },
+      xAxis: { format: sundayLabel },
+      yAxis,
+    }}
+    x="date"
+    y="value"
+    {yDomain}
+    yNice={false}
+  >
+    {#snippet aboveMarks()}
+      <Spline y="ma" class={classes.spline} />
+    {/snippet}
+
+    {#snippet tooltip()}
+      <MyTooltip {valueFormatFn} />
+    {/snippet}
+  </BarChart>
+{/if}

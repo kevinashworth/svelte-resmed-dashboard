@@ -7,6 +7,7 @@
   import Button from "#lib/components/Button.svelte";
   import SegmentedToggle from "#lib/components/SegmentedToggle.svelte";
   import Select from "#lib/components/Select.svelte";
+  import { LONG_RANGE_THRESHOLD } from "#lib/constants.js";
   import { presetRange } from "#lib/date-range.js";
   import { formatValue } from "#lib/format.js";
   import { movingAverage } from "#lib/moving-average.js";
@@ -41,11 +42,25 @@
   });
   let controlsRestored = $state(false);
 
+  // Columns or areas, as in the Next app: columns below LONG_RANGE_THRESHOLD days, areas at or above it. Changing
+  // the range resets it, and the Area/Columns toggle overrides it until then. It isn't saved.
+  let useColumns = $state(true);
+
+  // Whole days from one YYYY-MM-DD date to another.
+  const daysBetween = (start: string, end: string) =>
+    Math.round((new Date(end).getTime() - new Date(start).getTime()) / (24 * 60 * 60 * 1000));
+  const isLongRange = $derived(daysBetween(chartControls.startDate, chartControls.endDate) >= LONG_RANGE_THRESHOLD);
+
+  function resetChartTypeForRange() {
+    useColumns = !isLongRange;
+  }
+
   onMount(() => {
     const stored = getChartControls();
     if (stored) chartControls = stored;
     // Recompute preset ranges so they move forward when newer data arrives.
     applyPreset();
+    resetChartTypeForRange();
     controlsRestored = true;
   });
 
@@ -87,12 +102,20 @@
     sourceForm?.requestSubmit();
   }
 
+  function handlePresetChange() {
+    applyPreset();
+    resetChartTypeForRange();
+  }
+
   function handleTabClick(tabName: TabNames) {
     chartControls.currentTab = tabName;
+    // As in the Next app, a long range goes back to areas when the tab changes.
+    if (isLongRange) useColumns = false;
   }
 
   function handleCustomDateChange() {
     chartControls.selectedPreset = "custom";
+    resetChartTypeForRange();
   }
 
   // Filter data based on selected date range
@@ -201,7 +224,7 @@
           name="Date Range"
           autocomplete="off"
           bind:value={chartControls.selectedPreset}
-          onchange={applyPreset}
+          onchange={handlePresetChange}
           selectClass="min-w-[180px]"
         >
           <option value="last30">Last 30 Days</option>
@@ -240,6 +263,15 @@
             max={maxDate}
           />
         </div>
+        <SegmentedToggle
+          label="Chart Type"
+          options={[
+            { label: "Area", value: "area" },
+            { label: "Columns", value: "columns" },
+          ]}
+          value={useColumns ? "columns" : "area"}
+          onChange={() => (useColumns = !useColumns)}
+        />
         <!-- The data source toggle and sign out sit together at the right end of the row. -->
         <div class="ml-auto flex items-center gap-4">
           {@render sourceToggle()}
@@ -267,6 +299,7 @@
           <div class="m-4">
             <div class="h-[60vh]">
               <MyChart
+                chartType={useColumns ? "columns" : "area"}
                 axisFormatFn={(d) => `${Math.floor(d / 60)}`}
                 classes={{
                   bars: "fill-hours/70",
@@ -299,6 +332,7 @@
           <div class="m-4">
             <div class="h-[60vh]">
               <MyChart
+                chartType={useColumns ? "columns" : "area"}
                 classes={{
                   bars: "fill-leak/70",
                   spline: "stroke-leak invert-60",
@@ -334,6 +368,7 @@
           <div class="m-4">
             <div class="h-[60vh]">
               <MyChart
+                chartType={useColumns ? "columns" : "area"}
                 classes={{
                   bars: "fill-events/70",
                   spline: "stroke-events invert-60",
@@ -368,6 +403,7 @@
           <div class="m-4">
             <div class="h-[60vh]">
               <MyChart
+                chartType={useColumns ? "columns" : "area"}
                 classes={{
                   bars: "fill-mask/70",
                   spline: "stroke-mask invert-60",
@@ -402,6 +438,7 @@
           <div class="m-4">
             <div class="h-[60vh]">
               <MyChart
+                chartType={useColumns ? "columns" : "area"}
                 classes={{
                   bars: "fill-score/80",
                   spline: "stroke-score invert",

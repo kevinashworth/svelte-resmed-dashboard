@@ -17,3 +17,6 @@ export const SELECTED_PRESETS: readonly SelectedPresets[] = [
 ];
 
 export const TAB_NAMES: readonly TabNames[] = ["events", "hours", "leak", "mask", "score"];
+
+// Days. At or above this range, the charts switch to areas; below it, to columns. The same as the Next app.
+export const LONG_RANGE_THRESHOLD = 365;
