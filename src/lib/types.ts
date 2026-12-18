@@ -28,10 +28,17 @@ export interface ChartSeries {
   leak: ChartData[];
   mask: ChartData[];
   score: ChartData[];
+  // The four components of the myAir score, stacked on the Breakdown tab.
+  scoreBreakdown: {
+    usage: ChartData[];
+    ahi: ChartData[];
+    mask: ChartData[];
+    leak: ChartData[];
+  };
 }
 
 export type IconNames = "events" | "hours" | "leak" | "mask" | "score";
-export type TabNames = IconNames;
+export type TabNames = IconNames | "scoreBreakdown";
 
 export type SelectedPresets =
   | "last30"

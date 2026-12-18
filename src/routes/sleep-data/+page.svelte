@@ -6,12 +6,16 @@
   import type { PageProps } from "./$types";
   import Button from "#lib/components/Button.svelte";
   import SegmentedToggle from "#lib/components/SegmentedToggle.svelte";
+  import Select from "#lib/components/Select.svelte";
+  import { LONG_RANGE_THRESHOLD } from "#lib/constants.js";
   import { presetRange } from "#lib/date-range.js";
+  import { formatValue } from "#lib/format.js";
   import { movingAverage } from "#lib/moving-average.js";
   import { getChartControls, saveChartControls } from "#lib/storage.js";
   import type { ChartControls, ChartData, ChartSeries, DataSource, TabNames } from "#lib/types.js";
   import { ticksEvery } from "#lib/ticks.js";
 
+  import BreakdownChart from "./breakdown-chart.svelte";
   import MyChart from "./my-chart.svelte";
   import MyTabItemTitle from "./my-tab-item-title.svelte";
 
@@ -26,6 +30,7 @@
     leak: [],
     mask: [],
     score: [],
+    scoreBreakdown: { usage: [], ahi: [], mask: [], leak: [] },
   };
   const data = $derived(pageData.series ?? noSeries);
 
@@ -34,16 +39,30 @@
   let chartControls: ChartControls = $state({
     startDate: "",
     endDate: "",
-    selectedPreset: "last60",
-    currentTab: "hours",
+    selectedPreset: "last90",
+    currentTab: "score",
   });
   let controlsRestored = $state(false);
+
+  // Columns or areas, as in the Next app: columns below LONG_RANGE_THRESHOLD days, areas at or above it. Changing
+  // the range resets it, and the Area/Columns toggle overrides it until then. It isn't saved.
+  let useColumns = $state(true);
+
+  // Whole days from one YYYY-MM-DD date to another.
+  const daysBetween = (start: string, end: string) =>
+    Math.round((new Date(end).getTime() - new Date(start).getTime()) / (24 * 60 * 60 * 1000));
+  const isLongRange = $derived(daysBetween(chartControls.startDate, chartControls.endDate) >= LONG_RANGE_THRESHOLD);
+
+  function resetChartTypeForRange() {
+    useColumns = !isLongRange;
+  }
 
   onMount(() => {
     const stored = getChartControls();
     if (stored) chartControls = stored;
     // Recompute preset ranges so they move forward when newer data arrives.
     applyPreset();
+    resetChartTypeForRange();
     controlsRestored = true;
   });
 
@@ -62,12 +81,9 @@
     }
   }
 
-  // A shadow at rest and, on focus, the accent ring SegmentedToggle uses, as in the Next app. focus:ring-0 removes the
-  // flowbite plugin's 1px focus ring, which would otherwise show when the select's focus isn't :focus-visible.
-  const selectClass =
-    "rounded border-gray-300 text-sm shadow-sm focus:ring-0 focus-visible:shadow-none focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:ring-offset-2 focus-visible:outline-none";
-  // The date inputs use focus:, not focus-visible:, because Safari focuses the month/day/year fields inside a date
-  // input and then doesn't match :focus-visible on the input.
+  // The date inputs: a shadow at rest and, on focus, the accent ring SegmentedToggle uses, as in the Next app. It's
+  // focus:, not focus-visible:, because Safari focuses the month/day/year fields inside a date input and then doesn't
+  // match :focus-visible on the input.
   const dateInputClass =
     "rounded border-gray-300 text-sm shadow-sm focus:shadow-none focus:ring-2 focus:ring-accent-600 focus:ring-offset-2 focus:outline-none";
 
@@ -88,12 +104,20 @@
     sourceForm?.requestSubmit();
   }
 
+  function handlePresetChange() {
+    applyPreset();
+    resetChartTypeForRange();
+  }
+
   function handleTabClick(tabName: TabNames) {
     chartControls.currentTab = tabName;
+    // As in the Next app, a long range goes back to areas when the tab changes.
+    if (isLongRange) useColumns = false;
   }
 
   function handleCustomDateChange() {
     chartControls.selectedPreset = "custom";
+    resetChartTypeForRange();
   }
 
   // Filter data based on selected date range
@@ -109,6 +133,12 @@
     leak: data.leak.filter(dateFilter),
     mask: data.mask.filter(dateFilter),
     score: data.score.filter(dateFilter),
+    scoreBreakdown: {
+      usage: data.scoreBreakdown.usage.filter(dateFilter),
+      ahi: data.scoreBreakdown.ahi.filter(dateFilter),
+      mask: data.scoreBreakdown.mask.filter(dateFilter),
+      leak: data.scoreBreakdown.leak.filter(dateFilter),
+    },
   });
 
   const minDate = $derived(data.oldestDate);
@@ -197,29 +227,28 @@
         {/if}
       </h1>
       <div class="flex flex-row items-start gap-4">
+        <Select
+          id="preset-range"
+          name="Date Range"
+          autocomplete="off"
+          bind:value={chartControls.selectedPreset}
+          onchange={handlePresetChange}
+          selectClass="min-w-[180px]"
+        >
+          <option value="last30">Last 30 Days</option>
+          <option value="last60">Last 60 Days</option>
+          <option value="last90">Last 90 Days</option>
+          <option value="last180">Last 180 Days</option>
+          <option value="last365">Last 365 Days</option>
+          <option value="lastMonth">Last Calendar Month</option>
+          <option value="lastYear">Last Calendar Year</option>
+          <option value="thisMonth">This Calendar Month</option>
+          <option value="thisYear">This Calendar Year</option>
+          <option value="allTime">All Days</option>
+          <option value="custom">Custom Range →</option>
+        </Select>
         <div class="flex items-center gap-3">
-          <label for="preset-range" class="text-sm font-semibold text-primary">Date Range</label>
-          <select
-            id="preset-range"
-            class={selectClass}
-            bind:value={chartControls.selectedPreset}
-            onchange={applyPreset}
-          >
-            <option value="last30">Last 30 Days</option>
-            <option value="last60">Last 60 Days</option>
-            <option value="last90">Last 90 Days</option>
-            <option value="last180">Last 180 Days</option>
-            <option value="last365">Last 365 Days</option>
-            <option value="lastMonth">Last Calendar Month</option>
-            <option value="lastYear">Last Calendar Year</option>
-            <option value="thisMonth">This Calendar Month</option>
-            <option value="thisYear">This Calendar Year</option>
-            <option value="allTime">All Days</option>
-            <option value="custom">Custom Range →</option>
-          </select>
-        </div>
-        <div class="flex items-center gap-3">
-          <label for="start-date" class="text-sm font-medium text-gray-700">Start Date</label>
+          <label for="start-date" class="text-sm font-medium whitespace-nowrap text-gray-700">Start Date</label>
           <input
             type="date"
             id="start-date"
@@ -231,7 +260,7 @@
           />
         </div>
         <div class="flex items-center gap-3">
-          <label for="end-date" class="text-sm font-medium text-gray-700">End Date</label>
+          <label for="end-date" class="text-sm font-medium whitespace-nowrap text-gray-700">End Date</label>
           <input
             type="date"
             id="end-date"
@@ -242,6 +271,15 @@
             max={maxDate}
           />
         </div>
+        <SegmentedToggle
+          label="Chart Type"
+          options={[
+            { label: "Area", value: "area" },
+            { label: "Columns", value: "columns" },
+          ]}
+          value={useColumns ? "columns" : "area"}
+          onChange={() => (useColumns = !useColumns)}
+        />
         <!-- The data source toggle and sign out sit together at the right end of the row. -->
         <div class="ml-auto flex items-center gap-4">
           {@render sourceToggle()}
@@ -269,6 +307,7 @@
           <div class="m-4">
             <div class="h-[60vh]">
               <MyChart
+                chartType={useColumns ? "columns" : "area"}
                 axisFormatFn={(d) => `${Math.floor(d / 60)}`}
                 classes={{
                   bars: "fill-hours/70",
@@ -279,7 +318,7 @@
                 leftAxisLabel="Hours"
                 lastMovingAverageDataPoint={lastMovingAverageDataPoint.hours}
                 splineData={weeklyMovingAverageData.hours}
-                valueFormatFn={(value) => `${Math.floor(value / 60)}hrs ${value % 60}mins`}
+                valueFormatFn={formatValue.hours}
                 yTicks={ticksEvery(120)}
               />
             </div>
@@ -301,6 +340,7 @@
           <div class="m-4">
             <div class="h-[60vh]">
               <MyChart
+                chartType={useColumns ? "columns" : "area"}
                 classes={{
                   bars: "fill-leak/70",
                   spline: "stroke-leak invert-60",
@@ -312,7 +352,7 @@
                 leftAxisLabel="Leak (L/min)"
                 splineData={weeklyMovingAverageData.leak}
                 threshold={{ value: 24, label: "Threshold 24 L/min" }}
-                valueFormatFn={(value) => `${value} L/min`}
+                valueFormatFn={formatValue.leak}
                 yTicks={ticksEvery(10)}
               />
             </div>
@@ -336,6 +376,7 @@
           <div class="m-4">
             <div class="h-[60vh]">
               <MyChart
+                chartType={useColumns ? "columns" : "area"}
                 classes={{
                   bars: "fill-events/70",
                   spline: "stroke-events invert-60",
@@ -347,7 +388,7 @@
                 leftAxisLabel="Events/hour"
                 yTicks={ticksEvery(1)}
                 splineData={weeklyMovingAverageData.events}
-                valueFormatFn={(value) => `${value} events/hour`}
+                valueFormatFn={formatValue.events}
               />
             </div>
           </div>
@@ -370,6 +411,7 @@
           <div class="m-4">
             <div class="h-[60vh]">
               <MyChart
+                chartType={useColumns ? "columns" : "area"}
                 classes={{
                   bars: "fill-mask/70",
                   spline: "stroke-mask invert-60",
@@ -381,7 +423,7 @@
                 leftAxisLabel="On/Off"
                 yTicks={ticksEvery(2)}
                 splineData={weeklyMovingAverageData.mask}
-                valueFormatFn={(value) => `${value} times`}
+                valueFormatFn={formatValue.mask}
               />
             </div>
           </div>
@@ -390,7 +432,7 @@
         <!-- SCORE -->
         <TabItem
           open={chartControls.currentTab === "score"}
-          class="pl-4"
+          class="px-4"
           activeClass="p-4 border-b-4 border-score/80 rounded-t-2xl"
           inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
           classes={{ button: "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-score" }}
@@ -404,6 +446,7 @@
           <div class="m-4">
             <div class="h-[60vh]">
               <MyChart
+                chartType={useColumns ? "columns" : "area"}
                 classes={{
                   bars: "fill-score/80",
                   spline: "stroke-score invert",
@@ -416,7 +459,32 @@
                 yDomain={[0, 100]}
                 yTicks={[0, 20, 40, 60, 80, 100]}
                 splineData={weeklyMovingAverageData.score}
-                valueFormatFn={(value) => `${value}/100`}
+                valueFormatFn={formatValue.score}
+              />
+            </div>
+          </div>
+        </TabItem>
+
+        <!-- SCORE BREAKDOWN -->
+        <TabItem
+          open={chartControls.currentTab === "scoreBreakdown"}
+          class="pl-4"
+          activeClass="p-4 border-b-4 border-score/80 rounded-t-2xl"
+          inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
+          classes={{ button: "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-score" }}
+          onclick={() => handleTabClick("scoreBreakdown")}
+        >
+          {#snippet titleSlot()}
+            <MyTabItemTitle name="score" title="(Breakdown)" />
+          {/snippet}
+
+          <!-- 6. SCORE BREAKDOWN Chart // usageScore, ahiScore, maskScore and leakScore stacked -->
+          <div class="m-4">
+            <div class="h-[60vh]">
+              <BreakdownChart
+                chartType={useColumns ? "columns" : "area"}
+                components={filteredData.scoreBreakdown}
+                movingAverage={weeklyMovingAverageData.score}
               />
             </div>
           </div>

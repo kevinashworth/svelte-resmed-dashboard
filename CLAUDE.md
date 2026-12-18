@@ -36,14 +36,14 @@ SvelteKit 3 refuses to start a second dev server for the same project. If one is
 1. **Auth:** `src/hooks.server.ts` creates a Supabase server client per request (`locals.supabase`), verifies the session with `getClaims()` (`locals.claims`), sends signed-out visitors to `/login` and returns a 503 if Supabase is unreachable. `/login` has the `signIn`, `demo` and `signOut` form actions; `/` redirects to `/sleep-data`.
    **Loader:** `src/routes/sleep-data/+page.server.ts` re-checks `locals.claims`, then loads from one of two backends in `src/lib/server/data.ts`: `getFromSupabase()` reads the user's rows in pages of 1,000 (RLS limits them to that user), and `getFromJson()` reads `data/monthlySleepRecords` through `import.meta.glob`. `toChartSeries()` builds the series from either. Nothing under `src/lib/server/` can reach the browser.
    **Data source switch:** with `DATA_SOURCE_SWITCH=true`, the owner picks the source with a toggle that posts the `setDataSource` action, which sets a `data-source` cookie. `resolveDataSource()` (`src/lib/server/data-source.ts`) ignores the cookie for the demo user, who always gets Supabase. See DEVELOPMENT.md → Data source switch.
-2. **Series:** `toChartSeries()` turns each `SleepRecord` (`src/lib/types.ts`) into a `ChartSeries`: one `ChartData { date, value }` series per tab key (`events`, `hours`, `leak`, `mask`, `score`), plus `oldestDate`/`newestDate` as YYYY-MM-DD. `totalUsage` is in **minutes**, and the Hours chart formats it as hours.
-3. **Page:** `src/routes/sleep-data/+page.svelte` filters by the preset (`presetRange()`, `src/lib/date-range.ts`) or a custom range and computes a trailing 7-night mean (`movingAverage()`, `src/lib/moving-average.ts`). It renders one `MyChart` per tab.
+2. **Series:** `toChartSeries()` turns each `SleepRecord` (`src/lib/types.ts`) into a `ChartSeries`: one `ChartData { date, value }` series per tab key (`events`, `hours`, `leak`, `mask`, `score`), the four score components under `scoreBreakdown`, plus `oldestDate`/`newestDate` as YYYY-MM-DD. `totalUsage` is in **minutes**, and the Hours chart formats it as hours.
+3. **Page:** `src/routes/sleep-data/+page.svelte` filters by the preset (`presetRange()`, `src/lib/date-range.ts`) or a custom range and computes a trailing 7-night mean (`movingAverage()`, `src/lib/moving-average.ts`). It renders one `MyChart` per tab, and `BreakdownChart` (`breakdown-chart.svelte`, the components stacked) on the Breakdown tab.
 
 The type names, `movingAverage()` and `presetRange()` match nextjs-resmed-dashboard's (`src/lib/types.ts`, `src/lib/moving-average.ts`, `src/lib/date-range.ts`), so both apps draw the same lines and pick the same ranges. Change them in both repos.
 
 ## Chart (`src/routes/sleep-data/my-chart.svelte`)
 
-It's built on layerchart's simplified `<BarChart>` and configured through `props={{ bars, xAxis, yAxis }}` and `annotations`. Snippets are used only for the moving-average `Spline` and the custom tooltip. Keep `BarChart` props sorted alphabetically.
+It's built on layerchart's simplified `<BarChart>`, or `<AreaChart>` when the Area/Columns toggle (`chartType`) is on Area, and configured through `props={{ bars, xAxis, yAxis }}` and `annotations`. Snippets are used only for the moving-average `Spline` and the custom tooltip. Keep `BarChart` props sorted alphabetically.
 
 Non-obvious behaviour that the current code depends on:
 
