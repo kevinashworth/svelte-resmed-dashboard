@@ -239,12 +239,14 @@
     </div>
 
     <div class="flex flex-col">
+      <!-- Keyboard focus on a tab: a 2px outline just inside the edge, in the tab's color, as in the Next app. -->
       <Tabs tabStyle="underline" class="flex-nowrap pl-10" classes={{ content: "rounded-b-lg bg-gray-50 p-4 pt-6" }}>
         <TabItem
           open={chartControls.currentTab === "hours"}
           class="pr-4"
           activeClass="p-4 border-b-4 border-hours/80 rounded-t-2xl"
           inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
+          classes={{ button: "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-hours" }}
           onclick={() => handleTabClick("hours")}
         >
           {#snippet titleSlot()}
@@ -276,6 +278,7 @@
           class="px-4"
           activeClass="p-4 border-b-4 border-leak/80 rounded-t-2xl"
           inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
+          classes={{ button: "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-leak" }}
           onclick={() => handleTabClick("leak")}
         >
           {#snippet titleSlot()}
@@ -310,6 +313,7 @@
           class="px-4"
           activeClass="p-4 border-b-4 border-events/80 rounded-t-2xl"
           inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
+          classes={{ button: "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-events" }}
           onclick={() => handleTabClick("events")}
         >
           {#snippet titleSlot()}
@@ -343,6 +347,7 @@
           class="px-4"
           activeClass="p-4 border-b-4 border-mask/80 rounded-t-2xl"
           inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
+          classes={{ button: "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-mask" }}
           onclick={() => handleTabClick("mask")}
         >
           {#snippet titleSlot()}
@@ -376,6 +381,7 @@
           class="pl-4"
           activeClass="p-4 border-b-4 border-score/80 rounded-t-2xl"
           inactiveClass="border-b-4 border-transparent p-4 rounded-t-2xl hover:border-gray-300"
+          classes={{ button: "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-score" }}
           onclick={() => handleTabClick("score")}
         >
           {#snippet titleSlot()}
