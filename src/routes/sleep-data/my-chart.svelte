@@ -95,7 +95,7 @@
         labelPlacement: "top-right",
         props: {
           line: { class: "stroke-gray-400 stroke-1" },
-          label: { class: "fill-gray-400 text-xs" },
+          label: { class: "fill-gray-400 text-xs font-bold" },
         },
       });
     }
