@@ -242,8 +242,11 @@
             max={maxDate}
           />
         </div>
-        {@render sourceToggle()}
-        <div class="ml-auto">{@render signOutForm()}</div>
+        <!-- The data source toggle and sign out sit together at the right end of the row. -->
+        <div class="ml-auto flex items-center gap-4">
+          {@render sourceToggle()}
+          {@render signOutForm()}
+        </div>
       </div>
     </div>
 
