@@ -18,7 +18,7 @@
   const fillClassMap: Record<string, string> = {
     events: "fill-events",
     hours: "fill-hours",
-    leak: "fill-seal",
+    leak: "fill-leak",
     mask: "fill-mask",
     score: "fill-score",
   };
