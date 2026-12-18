@@ -1,4 +1,4 @@
-import { CHART_CONTROLS_STORAGE_KEY, LEGACY_STORAGE_KEYS, SELECTED_PRESETS, TAB_NAMES } from "#lib/constants.js";
+import { CHART_CONTROLS_STORAGE_KEY, SELECTED_PRESETS, TAB_NAMES } from "#lib/constants.js";
 import type { ChartControls } from "#lib/types.js";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -20,7 +20,6 @@ export function saveChartControls(controls: ChartControls): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(CHART_CONTROLS_STORAGE_KEY, JSON.stringify(controls));
-    for (const key of LEGACY_STORAGE_KEYS) window.localStorage.removeItem(key);
   } catch (error) {
     // Storage can be full or disabled (e.g. some private-browsing modes).
     console.error("Error saving chart controls to local storage:", error);
