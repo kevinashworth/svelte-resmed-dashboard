@@ -7,6 +7,7 @@
   import Button from "#lib/components/Button.svelte";
   import SegmentedToggle from "#lib/components/SegmentedToggle.svelte";
   import { presetRange } from "#lib/date-range.js";
+  import { formatValue } from "#lib/format.js";
   import { movingAverage } from "#lib/moving-average.js";
   import { getChartControls, saveChartControls } from "#lib/storage.js";
   import type { ChartControls, ChartData, ChartSeries, DataSource, TabNames } from "#lib/types.js";
@@ -279,7 +280,7 @@
                 leftAxisLabel="Hours"
                 lastMovingAverageDataPoint={lastMovingAverageDataPoint.hours}
                 splineData={weeklyMovingAverageData.hours}
-                valueFormatFn={(value) => `${Math.floor(value / 60)}hrs ${value % 60}mins`}
+                valueFormatFn={formatValue.hours}
                 yTicks={ticksEvery(120)}
               />
             </div>
@@ -312,7 +313,7 @@
                 leftAxisLabel="Leak (L/min)"
                 splineData={weeklyMovingAverageData.leak}
                 threshold={{ value: 24, label: "Threshold 24 L/min" }}
-                valueFormatFn={(value) => `${value} L/min`}
+                valueFormatFn={formatValue.leak}
                 yTicks={ticksEvery(10)}
               />
             </div>
@@ -347,7 +348,7 @@
                 leftAxisLabel="Events/hour"
                 yTicks={ticksEvery(1)}
                 splineData={weeklyMovingAverageData.events}
-                valueFormatFn={(value) => `${value} events/hour`}
+                valueFormatFn={formatValue.events}
               />
             </div>
           </div>
@@ -381,7 +382,7 @@
                 leftAxisLabel="On/Off"
                 yTicks={ticksEvery(2)}
                 splineData={weeklyMovingAverageData.mask}
-                valueFormatFn={(value) => `${value} times`}
+                valueFormatFn={formatValue.mask}
               />
             </div>
           </div>
@@ -416,7 +417,7 @@
                 yDomain={[0, 100]}
                 yTicks={[0, 20, 40, 60, 80, 100]}
                 splineData={weeklyMovingAverageData.score}
-                valueFormatFn={(value) => `${value}/100`}
+                valueFormatFn={formatValue.score}
               />
             </div>
           </div>
