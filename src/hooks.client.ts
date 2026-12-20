@@ -4,6 +4,7 @@ import * as Sentry from "@sentry/sveltekit";
 
 Sentry.init({
   dsn: "https://2a80e465fca53555d27843b3db54d22f@o4512631727194112.ingest.us.sentry.io/4512631730274304",
+  environment: import.meta.env.MODE,
 
   tracesSampleRate: 1.0,
 

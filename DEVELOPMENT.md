@@ -30,6 +30,10 @@ It prints `set` or `MISSING` for each name, never a value, and fails if a requir
 
 `npm run build` doesn't call `op` and needs no env vars: SvelteKit reads them at runtime (see `src/env.ts`). On Vercel they're the project's env vars, synced from `resmed-production`.
 
+### Sentry environments
+
+Browser and server events use Vite's mode as their Sentry environment. Local `vite dev` events are tagged `development`; production builds are tagged `production`.
+
 ### Local Supabase
 
 Local development runs against a local Supabase stack, which runs in Docker. It's the same stack nextjs-resmed-dashboard uses (see [Files shared with nextjs-resmed-dashboard](#files-shared-with-nextjs-resmed-dashboard)). Before running `npm run dev`, `npm run db:seed` or `npm run db:test`:
