@@ -9,6 +9,7 @@ import { defineEnvVars } from "@sveltejs/kit/env";
 
 /** An optional string: unset and empty both become `undefined`. */
 const optional = (value: string | undefined) => value || undefined;
+const bool = (value: string | undefined) => value === "true";
 
 export const variables = defineEnvVars({
   PUBLIC_SUPABASE_URL: {
@@ -23,7 +24,7 @@ export const variables = defineEnvVars({
       "Supabase publishable key. Required at runtime. Row Level Security protects the data, so it's safe in the browser.",
   },
   DEMO_MODE: {
-    schema: (value) => value === "true",
+    schema: bool,
     description: 'Set to "true" to show "Try the demo" on /login.',
   },
   SUPABASE_DEMO_EMAIL: {
@@ -35,7 +36,11 @@ export const variables = defineEnvVars({
     description: "Password of the shared demo account.",
   },
   DATA_SOURCE_SWITCH: {
-    schema: (value) => value === "true",
+    schema: bool,
     description: 'Set to "true" to let the owner switch /sleep-data between Supabase and the JSON files.',
+  },
+  SENTRY_AUTH_TOKEN: {
+    schema: optional,
+    description: "The authentication token to use for all communication with Sentry.",
   },
 });
