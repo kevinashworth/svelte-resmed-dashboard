@@ -1,4 +1,5 @@
-import { handleErrorWithSentry, replayIntegration } from "@sentry/sveltekit";
+// import { handleErrorWithSentry, replayIntegration } from "@sentry/sveltekit"; // Uncomment this line to enable Session Replay
+import { handleErrorWithSentry } from "@sentry/sveltekit";
 import * as Sentry from "@sentry/sveltekit";
 
 Sentry.init({
@@ -8,14 +9,15 @@ Sentry.init({
 
   // This sets the sample rate to be 10%. You may want this to be 100% while
   // in development and sample at a lower rate in production
-  replaysSessionSampleRate: 0.1,
+  // replaysSessionSampleRate: 0.1,
+  replaysSessionSampleRate: 0, // Set to 0 for now
 
   // If the entire session is not sampled, use the below sample rate to sample
   // sessions when an error occurs.
   replaysOnErrorSampleRate: 1.0,
 
   // If you don't want to use Session Replay, just remove the line below:
-  integrations: [replayIntegration()],
+  // integrations: [replayIntegration()], // Uncomment this line to enable Session Replay
 
   // Turns off collection of data that could identify users. Adjust per category:
   // https://docs.sentry.io/platforms/javascript/configuration/options/#dataCollection
