@@ -1,10 +1,11 @@
+import * as Sentry from "@sentry/sveltekit";
 // The SvelteKit counterpart of nextjs-resmed-dashboard's src/proxy.ts and src/lib/supabase/proxy.ts.
 // It runs on every request: it creates the request's Supabase client, refreshes the session cookies,
 // and sends signed-out visitors to /login.
 import { createServerClient } from "@supabase/ssr";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { redirect } from "@sveltejs/kit";
-import type { Handle } from "@sveltejs/kit/hooks";
+import { sequence, type Handle } from "@sveltejs/kit/hooks";
 
 import { PUBLIC_SUPABASE_PUBLISHABLE_KEY, PUBLIC_SUPABASE_URL } from "$app/env/public";
 import type { Database } from "#lib/supabase/database.types.js";
@@ -15,7 +16,7 @@ import {
   supabaseUnreachableResponse,
 } from "#lib/server/supabase-connection.js";
 
-export const handle: Handle = async ({ event, resolve }) => {
+export const handle: Handle = sequence(Sentry.sentryHandle(), async ({ event, resolve }) => {
   // Required at runtime, but optional in src/env.ts (see the comment there).
   if (!PUBLIC_SUPABASE_URL || !PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     console.error("PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY must be set (see env.example).");
@@ -78,4 +79,5 @@ export const handle: Handle = async ({ event, resolve }) => {
   }
 
   return resolve(event);
-};
+});
+export const handleError = Sentry.handleErrorWithSentry();
